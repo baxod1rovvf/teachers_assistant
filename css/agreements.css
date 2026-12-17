@@ -1,2 +1,17 @@
 /* Parents' agreement (teacher's page). The form and cards come with the next tasks. */
 #agWrap .ag-intro { font-size: 0.95rem; color: var(--ink-soft); margin: 0 0 14px; }
+#agWrap .ag-toolbar { margin: 0 0 14px; }
+#agWrap .ag-key-warn { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--danger); background: rgba(232,103,74,0.1); font-size: 0.9rem; }
+#agWrap .ag-form { margin: 0 0 16px; }
+#agWrap .ag-form textarea, #agWrap .ag-form input[type="text"] { width: 100%; box-sizing: border-box; }
+#agWrap .ag-hint { font-size: 0.85rem; color: var(--ink-soft); margin: 0 0 12px; }
+#agWrap .ag-err { color: var(--danger); font-size: 0.9rem; min-height: 1.2em; margin: 0 0 8px; }
+#agWrap .ag-card { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 0 0 12px; background: var(--card, transparent); }
+#agWrap .ag-card-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin-bottom: 8px; }
+#agWrap .ag-card-line { font-size: 0.85rem; color: var(--ink-soft); }
+#agWrap .ag-rules { margin: 0 0 10px; font-size: 0.9rem; }
+#agWrap .ag-rules summary { cursor: pointer; }
+#agWrap .ag-sub { font-weight: 700; margin: 8px 0 2px; font-size: 0.85rem; }
+#agWrap .ag-rules ol { margin: 0; padding-left: 22px; }
+#agWrap .ag-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#agWrap .ag-empty { color: var(--ink-soft); font-size: 0.9rem; }

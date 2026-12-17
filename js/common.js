@@ -1908,6 +1908,7 @@ function skAiSave(add) {
 let taStoreRefreshTimer = 0;
 window.taStoreChanged = function (key) {
   if (key === LS_SKILLS_AI) skAiForget();
+  if (/(^|::)(ta_agreements|ta_agree_keys)$/.test(String(key || '')) && typeof window.agStoreChanged === 'function') window.agStoreChanged();   // the Agreements page redraws
   if (/(^|::)(ta_points_roster|ta_student_groups)$/.test(String(key || ''))) {   // the class lists (Grammar, Skills Course) follow the roster
     // a little later, so the rest of a sync merge (ta_skills_links, ta_grammar_links, ta_dictation_links) lands first — one timer
     clearTimeout(taStoreRefreshTimer);
