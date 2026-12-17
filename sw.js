@@ -7,9 +7,9 @@
      older versions of the same file are dropped when a new one is saved.
    Only this site's own files are handled; the cloud (Firebase) and every
    other site go straight to the network. */
-const CACHE = 'ta-app-v6'; // v6: the Course's three journeys are pages of their own; v5: pages asked fresh, not from the browser's 10-minute copy (v4: the Course section; v3: new logo and icons)
+const CACHE = 'ta-app-v7'; // v7: the Parents' agreement page; v6: the Course's three journeys are pages of their own; v5: pages asked fresh, not from the browser's 10-minute copy (v4: the Course section; v3: new logo and icons)
 const PAGES = ['./', 'index.html', 'create.html', 'course.html', 'ieltsjourney.html', 'grammarjourney.html', 'dictationjourney.html', 'statistics.html', 'my-exercises.html', 'students.html',
-  'results.html', 'points.html', 'settings.html'];
+  'results.html', 'points.html', 'settings.html', 'agreements.html'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(c => c.addAll(PAGES)).catch(() => { /* offline install: pages get saved as they're opened */ }));

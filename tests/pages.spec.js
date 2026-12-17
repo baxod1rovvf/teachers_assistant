@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { prepare, watchErrors, hideNotices } = require('./support/app');
 
-const PAGES = ['index.html', 'create.html', 'course.html', 'ieltsjourney.html', 'grammarjourney.html', 'dictationjourney.html', 'statistics.html', 'my-exercises.html', 'students.html', 'results.html', 'settings.html'];
+const PAGES = ['index.html', 'create.html', 'course.html', 'ieltsjourney.html', 'grammarjourney.html', 'dictationjourney.html', 'statistics.html', 'my-exercises.html', 'students.html', 'results.html', 'settings.html', 'agreements.html'];
 
 for (const file of PAGES) {
   test(`${file} opens without errors`, async ({ page, context }) => {
@@ -121,7 +121,7 @@ test('Results isn\'t in the menu: it opens from View Results, with a way back to
   await expect(page.locator('#taTopbar [data-tab="results"]')).toHaveCount(0);
   await page.locator('.myex-card', { hasText: 'Kitchen' }).locator('.myex-results').click();
   await expect(page.locator('#panel-results')).toHaveClass(/active/, { timeout: 8000 });
-  await page.locator('.res-back-btn').click();
+  await page.locator('#panel-results .res-back-btn').click();
   await expect(page.locator('#panel-myexercises')).toHaveClass(/active/, { timeout: 8000 });
 });
 

@@ -149,11 +149,11 @@ test('profile: the top bar\'s picture opens a menu — name + language, change p
   await expect(page.locator('#tbProfileName')).toHaveText('Ms Test');
 });
 
-test('Settings keeps only Install on this device, Backup and Status', async ({ page, context }) => {
+test('Settings keeps only Install on this device, Backup, the Parents agreement and Status', async ({ page, context }) => {
   await prepare(context);
   await open(page, 'settings.html');
   const labels = await page.locator('#panel-settings .title-field > .field-label').allTextContents();
-  expect(labels.map(l => l.replace(/^\W+/, '').trim())).toEqual(['Install on this device', 'Backup', 'Status']);
+  expect(labels.map(l => l.replace(/^\W+/, '').trim())).toEqual(['Install on this device', 'Backup', 'Parents\' agreement', 'Status']);
   await expect(page.locator('#panel-settings')).not.toContainText('Share Teacher');
   await expect(page.locator('#panel-settings')).not.toContainText('Weekly Lesson Schedule');
 });

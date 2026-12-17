@@ -64,7 +64,8 @@ const TA_PAGES = {
   myexercises: 'my-exercises.html',
   students: 'students.html',
   results: 'results.html',
-  settings: 'settings.html'
+  settings: 'settings.html',
+  agreements: 'agreements.html'
 };
 const BUILDER_TABS = ['wordorder', 'makeaword', 'flashcard', 'presentation', 'pronunciation', 'spelling', 'canknock', 'cargame', 'rocket', 'maze', 'test', 'sentences', 'bilingual', 'engcontent', 'dictation', 'jungle', 'bamboozle', 'ielts-listening', 'ielts-reading', 'ielts-writing', 'ielts-speaking'];
 const READY_TABS = ['flashcard', 'wordorder', 'makeaword', 'spelling', 'canknock', 'cargame', 'pronunciation', 'rocket', 'maze', 'sentences', 'bilingual', 'engcontent', 'dictation', 'jungle', 'bamboozle'];
@@ -94,7 +95,8 @@ const MASTHEAD_COPY = {
   myexercises: { eyebrow: "📁 My Exercises", title: "Everything you've built", sub: "Every exercise you've created — reopen it to make a new version, jump to its results, or turn off its points." },
   students: { eyebrow: "Students & Points", title: "Your groups and students", sub: "Groups, their lesson times, students' IDs and points." },
   results: { eyebrow: "📊 Results", title: "Student Results", sub: "Track your students' progress, view results and help them achieve their goals." },
-  settings: { eyebrow: "⚙️ Settings", title: "Settings", sub: "Install on this device, backup and status." }
+  settings: { eyebrow: "⚙️ Settings", title: "Settings", sub: "Install on this device, backup and status." },
+  agreements: { eyebrow: "📝 Parents' agreement", title: "Parents' agreement", sub: "Rules, punishments and every parent's answer." }
 };
 
 function updateMasthead(tab) {
@@ -242,6 +244,7 @@ function switchTo(tab) {
     document.querySelectorAll('[data-tab="createpicker"]').forEach(b => b.classList.add('active'));
   }
   if (tab === 'results') document.querySelectorAll('.tb-tab[data-tab="myexercises"]').forEach(b => b.classList.add('active'));
+  if (tab === 'agreements') document.querySelectorAll('.tb-tool[data-tab="settings"]').forEach(b => b.classList.add('active'));
   if (TA_JOURNEY_TABS.includes(tab)) document.querySelectorAll('.tb-tab[data-tab="course"]').forEach(b => b.classList.add('active'));
   taMoveTabBlob(taStarted);
 
@@ -3866,7 +3869,7 @@ const TA_TAB_LABELS = {
 function taQuickSearchItems() {
   const items = [];
   Object.keys(TA_PAGES).forEach(tab => {
-    if (tab === 'results') return; // Results opens from My Exercises ("View Results")
+    if (tab === 'results' || tab === 'agreements') return; // Results opens from My Exercises ("View Results"); Agreements from Settings
     const l = TA_TAB_LABELS[tab];
     if (!l) return;   // a section without a label must not break the search
     items.push({ icon: l[0], label: l[1], kind: 'Section', go: () => switchTo(tab) });
