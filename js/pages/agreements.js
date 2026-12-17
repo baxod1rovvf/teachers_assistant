@@ -80,7 +80,7 @@ function agCardHtml(a) {
   const code = agEsc(a.code), q = "'" + code + "'";
   const made = a.createdAt ? 'Made ' + new Date(a.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
   return '<div class="ag-card" data-code="' + code + '">' +
-    '<div class="ag-card-head"><b class="ag-card-title">' + agEsc(a.title) + '</b><span class="ag-card-line">' + agEsc(made) + '</span></div>' +
+    '<div class="ag-card-head"><b class="ag-card-title">' + agEsc(a.title) + '</b><span class="ag-card-line" data-made="' + agEsc(made) + '">' + agEsc(made) + '</span></div>' +
     '<details class="ag-rules"><summary>Rules and punishments</summary>' +
       '<p class="ag-sub">Rules</p>' + agNumbered(a.rules) + '<p class="ag-sub">Punishments</p>' + agNumbered(a.punish) +
       '<p class="ag-sub">Contact</p><p>' + agEsc(a.contact) + '</p></details>' +
@@ -105,6 +105,202 @@ function agFormHtml(a) {
     '<button type="button" class="mini-btn" onclick="agCloseForm()">Cancel</button></div></div>';
 }
 
+/* ---------- Answers: kept on this device, opened with the private key, one row per family ---------- */
+const AG_NOTE_OFFLINE = "📶 Couldn't check for new answers — showing the ones on this device.";
+const AG_FRESH_MS = 30000;      // a redraw within this time reuses what was just loaded (every listed answer is a database read)
+const agLastRes = {};           // code → { at, res }
+const agLoading = {};           // code → the load that is running
+const agShown = new Map();      // id → the opened answer drawn on the page (the sheet reads from here)
+const agOpenCache = new Map();  // `kid|id` → opened answer
+
+/* the kept answers: IndexedDB `ta_agree_answers<account>`, store `answers`, key = record id (like taBigDb in common.js) */
+function agStoreDb() {
+  return new Promise((resolve, reject) => {
+    const r = indexedDB.open('ta_agree_answers' + (window.__TA_NS || ''), 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('answers', { keyPath: 'id' });
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+async function agStoreRead() {
+  try {
+    const db = await agStoreDb();
+    return await new Promise(resolve => {
+      const req = db.transaction('answers', 'readonly').objectStore('answers').getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    });
+  } catch (e) { return []; }       // no IndexedDB: answers are downloaded each time, just not kept
+}
+async function agStoreWrite(put, del) {
+  try {
+    const db = await agStoreDb();
+    await new Promise(resolve => {
+      const tx = db.transaction('answers', 'readwrite'), st = tx.objectStore('answers');
+      (put || []).forEach(r => st.put(r)); (del || []).forEach(id => st.delete(id));
+      tx.oncomplete = tx.onerror = tx.onabort = () => resolve();
+    });
+  } catch (e) { /* not kept */ }
+}
+async function agStoreForgetCode(code) {
+  const ids = (await agStoreRead()).filter(r => r.code === code).map(r => r.id);
+  if (ids.length) await agStoreWrite([], ids);
+}
+
+/* js/firebase.js is a module and can still be loading when the page is first drawn */
+async function agWaitDb() {
+  for (let i = 0; i < 80 && !(window.taAgreeListAnswers && window.taAgreeGetAnswers); i++) await new Promise(r => setTimeout(r, 250));
+  if (!(window.taAgreeListAnswers && window.taAgreeGetAnswers)) throw new Error('database not loaded');
+}
+/* the answers of one agreement: list the ids (cheap), download only the ones not kept, forget kept ones no longer listed */
+async function agLoadAnswers(code) {
+  const kept = (await agStoreRead()).filter(r => r.code === code);
+  try {
+    await agWaitDb();
+    const listed = await taAgreeListAnswers(code);
+    const have = new Set(kept.map(r => r.id)), ids = new Set(listed.map(x => x.id));
+    const need = listed.filter(x => !have.has(x.id)), gone = kept.filter(r => !ids.has(r.id)).map(r => r.id);
+    const got = need.length ? await taAgreeGetAnswers(need.map(x => x.id)) : [];
+    const fresh = [];
+    got.forEach((g, i) => { if (g && typeof g.box === 'string') fresh.push({ id: need[i].id, code, sentAt: g.sentAt || need[i].sentAt || 0, box: g.box }); });
+    await agStoreWrite(fresh, gone);
+    (window.__agLoadInfo = window.__agLoadInfo || {})[code] = { listed: listed.length, fetched: fresh.length };
+    return { records: kept.filter(r => ids.has(r.id)).concat(fresh), note: '' };
+  } catch (e) {
+    return { records: kept, note: AG_NOTE_OFFLINE };
+  }
+}
+/* one load at a time per code, and a redraw soon after reuses it */
+function agLoadOnce(code) {
+  const last = agLastRes[code];
+  if (last && Date.now() - last.at < AG_FRESH_MS && !last.res.note) return Promise.resolve(last.res);
+  if (!agLoading[code]) {
+    agLoading[code] = agLoadAnswers(code).then(res => { agLastRes[code] = { at: Date.now(), res }; return res; })
+      .finally(() => { delete agLoading[code]; });
+  }
+  return agLoading[code];
+}
+
+/* what comes out of a box can be forged (anyone can lock an answer with the public key): only strings, cut to their limits */
+function agCut(v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; }
+function agStrings(a) { return Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, 30).map(x => x.slice(0, 300)) : []; }
+async function agOpenAnswer(rec) {
+  const base = { id: rec.id, code: rec.code, sentAt: rec.sentAt || 0 };
+  const keys = agKeys();
+  if (!keys) return Object.assign(base, { locked: 'other-key' });
+  const ck = keys.kid + '|' + rec.id;
+  if (agOpenCache.has(ck)) return agOpenCache.get(ck);
+  let o;
+  try { o = await agUnlock(keys, rec.box); } catch (e) { return Object.assign(base, { locked: e && e.message === 'other-key' ? 'other-key' : 'broken' }); }
+  if (!o || typeof o !== 'object') return Object.assign(base, { locked: 'broken' });
+  const saw = o.saw && typeof o.saw === 'object' ? o.saw : {};
+  const ans = Object.assign(base, {
+    parent: agCut(o.parent, 80), phone: agCut(o.phone, 20), child: agCut(o.child, 80), at: agCut(o.at, 40), lang: o.lang === 'cyr' ? 'cyr' : 'lat',
+    saw: { title: agCut(saw.title, 120), rules: agStrings(saw.rules), punish: agStrings(saw.punish) },
+    sign: agSafePath(o.sign), photo: agSafePhoto(o.photo) });
+  agOpenCache.set(ck, ans);
+  return ans;
+}
+function agTime(a) { return a.sentAt || Date.parse(a.at) || 0; }
+/* one row per family (same phone digits + same child name), the newest; locked ones always stay; newest first */
+function agNewestPerFamily(list) {
+  const best = new Map(), out = [];
+  list.forEach(a => {
+    if (a.locked) { out.push(a); return; }
+    const fam = String(a.phone).replace(/\D/g, '') + '|' + String(a.child).toLowerCase().replace(/\s+/g, ' ').trim();
+    const cur = best.get(fam);
+    if (!cur || agTime(a) > agTime(cur)) best.set(fam, a);
+  });
+  return out.concat(Array.from(best.values())).sort((x, y) => agTime(y) - agTime(x));
+}
+function agRowDate(a) {
+  const t = agTime(a);
+  return t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
+}
+function agRowHtml(a) {
+  if (a.locked) return '<div class="ag-answer ag-locked" data-id="' + agEsc(a.id) + '"><span class="ag-lock-text">🔒 Can\'t open this answer on this device</span>' +
+    '<span class="ag-date">' + agEsc(agRowDate(a)) + '</span></div>';
+  return '<div class="ag-answer" data-id="' + agEsc(a.id) + '" role="button" tabindex="0">' +
+    (a.photo ? '<img class="ag-photo" alt="" src="' + agEsc(a.photo) + '">' : '') +
+    '<div class="ag-answer-info"><b class="ag-name">' + agEsc(a.parent || '—') + '</b><span>' + agEsc(a.phone) + '</span>' +
+    '<span>Child: ' + agEsc(a.child) + '</span><span class="ag-date">' + agEsc(agRowDate(a)) + '</span></div>' +
+    (a.sign ? '<div class="ag-sign"><svg viewBox="0 0 600 240" aria-hidden="true"><path d="' + agEsc(a.sign) + '"/></svg></div>' : '') + '</div>';
+}
+/* fills each card's answers (after the cards are drawn); a card drawn over meanwhile is left alone */
+function agFillAnswers() {
+  document.querySelectorAll('#agCards .ag-card').forEach(card => {
+    card.querySelector('.ag-answers').innerHTML = '<p class="ag-note">Loading answers…</p>';
+    agFillCard(card, card.dataset.code);
+  });
+}
+async function agFillCard(card, code) {
+  let res;
+  try { res = await agLoadOnce(code); } catch (e) { res = { records: [], note: AG_NOTE_OFFLINE }; }
+  const rows = agNewestPerFamily(await Promise.all(res.records.map(agOpenAnswer)));
+  if (!card.isConnected) return;
+  rows.forEach(a => { if (!a.locked) agShown.set(a.id, a); });
+  const box = card.querySelector('.ag-answers');
+  box.innerHTML = (res.note ? '<p class="ag-note">' + agEsc(res.note) + '</p>' : '') +
+    (rows.length ? rows.map(agRowHtml).join('') : (res.note ? '' : '<p class="ag-empty">No answers yet.</p>'));
+  const line = card.querySelector('.ag-card-line');
+  if (line) line.textContent = [line.dataset.made, rows.length + (rows.length === 1 ? ' answer' : ' answers')].filter(Boolean).join(' · ');
+}
+
+/* ---------- The printable sheet ---------- */
+function agPad(n) { return String(n).padStart(2, '0'); }
+function agSheetDate(a) {
+  const t = agTime(a); if (!t) return '';
+  const d = new Date(t);
+  return agPad(d.getDate()) + '.' + agPad(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + agPad(d.getHours()) + ':' + agPad(d.getMinutes());
+}
+function agSheetHtml(a) {
+  const tr = s => a.lang === 'cyr' ? uzLatinToCyr(s) : s;     // the page's words and the teacher's texts; what the parent typed stays as typed
+  const list = items => '<ol>' + items.map(t => '<li>' + agEsc(tr(t)) + '</li>').join('') + '</ol>';
+  const row = (label, value) => '<p class="ag-line"><span>' + agEsc(tr(label)) + '</span> ' + agEsc(value) + '</p>';
+  return '<div class="ag-sheet-bar"><button type="button" class="mini-btn solid" onclick="agPrint()">🖨 Print</button>' +
+    '<button type="button" class="mini-btn" onclick="agCloseSheet()">Close</button></div>' +
+    '<div class="ag-sheet-page"><h2>' + agEsc(tr('Ota-ona roziligi')) + '</h2><h3>' + agEsc(tr(a.saw.title)) + '</h3>' +
+    row('Ota-ona:', a.parent) + row('Telefon:', a.phone) + row('Farzandi:', a.child) + row('Sana:', agSheetDate(a)) +
+    '<h4>' + agEsc(tr('Qoidalar')) + '</h4>' + list(a.saw.rules) + '<h4>' + agEsc(tr('Jazolar')) + '</h4>' + list(a.saw.punish) +
+    '<p class="ag-line ag-yes"><b>' + agEsc(tr('Javob: Ha')) + '</b></p>' +
+    (a.sign ? '<h4>' + agEsc(tr('Imzo')) + '</h4><div class="ag-sheet-sign"><svg viewBox="0 0 600 240" aria-hidden="true"><path d="' + agEsc(a.sign) + '"/></svg></div>' : '') +
+    (a.photo ? '<h4>' + agEsc(tr('Rasm')) + '</h4><img class="ag-sheet-photo" alt="" src="' + agEsc(a.photo) + '">' : '') + '</div>';
+}
+let agSheetFrom = null;     // the row that opened the sheet (focus goes back to it)
+function agShowSheet(id) {
+  const a = agShown.get(id);
+  if (!a || a.locked) return;
+  let el = document.getElementById('agSheet');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'agSheet'; el.setAttribute('translate', 'no'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    document.body.appendChild(el);
+  }
+  agSheetFrom = document.activeElement;
+  el.innerHTML = agSheetHtml(a); el.hidden = false; el.scrollTop = 0;
+  const b = el.querySelector('button'); if (b) b.focus();
+}
+function agCloseSheet() {
+  const el = document.getElementById('agSheet');
+  if (el) { el.hidden = true; el.innerHTML = ''; }
+  document.body.classList.remove('ag-printing');
+  if (agSheetFrom && agSheetFrom.isConnected) agSheetFrom.focus();
+  agSheetFrom = null;
+}
+function agPrint() {
+  const done = () => { document.body.classList.remove('ag-printing'); window.removeEventListener('afterprint', done); };
+  document.body.classList.add('ag-printing');
+  window.addEventListener('afterprint', done);
+  try { window.print(); } finally { done(); }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const s = document.getElementById('agSheet'); if (s && !s.hidden) agCloseSheet(); } });
+/* rows open the sheet by click and by keyboard (the ids come from the database, so they never go into an inline handler) */
+function agRowOpen(e) {
+  const row = e.target.closest && e.target.closest('#agWrap .ag-answer:not(.ag-locked)');
+  if (!row) return;
+  if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); }
+  agShowSheet(row.dataset.id);
+}
+
 function renderAgreements() {
   const wrap = document.getElementById('agWrap');
   if (!wrap) return;
@@ -112,11 +308,13 @@ function renderAgreements() {
     wrap.innerHTML = '<div class="ag-shell"><p class="ag-intro">Parents read your rules and punishments, agree, sign and add a photo of their face. Only you can open their answers.</p>' +
       '<div id="agKeyBox"></div><div class="ag-toolbar"><button type="button" class="mini-btn solid" id="agNewBtn" onclick="agOpenForm()">➕ New agreement</button></div>' +
       '<div id="agFormBox"></div><div id="agCards"></div></div>';
+    wrap.addEventListener('click', agRowOpen); wrap.addEventListener('keydown', agRowOpen);
   }
   const list = agList();
   document.getElementById('agKeyBox').innerHTML = list.length && !agKeys()
     ? '<p class="ag-key-warn">🔒 Your key hasn\'t arrived on this device yet, so answers can\'t be opened here and new agreements can\'t be made. Open Loom on the device where you made your agreements, or restore your backup file (Settings → Backup).</p>' : '';
   document.getElementById('agCards').innerHTML = list.length ? list.map(agCardHtml).join('') : '<p class="ag-empty">No agreements yet.</p>';
+  agFillAnswers();
 }
 
 function agOpenForm(code) {
@@ -191,6 +389,8 @@ async function agDelete(code) {
     if (!window.confirm('Delete "' + a.title + '" and its ' + ids.length + (ids.length === 1 ? ' answer' : ' answers') + '? They can\'t be brought back — print any you need first.')) return;
     if (!(await taDeleteAgreementOnline(code, ids))) { showToast("⚠️ Some answers couldn't be deleted — try again"); return; }
     agSaveList(agList().filter(x => x.code !== code));
+    delete agLastRes[code];
+    await agStoreForgetCode(code);
     renderAgreements();
     showToast('🗑 Deleted', 'ok');
   } finally { agBusyCodes[code] = false; }

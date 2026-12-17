@@ -68,4 +68,9 @@ function unlock(page, keys, box) {
   return page.evaluate(({ keys, box }) => agUnlock(keys, box), { keys, box });
 }
 
-module.exports = { routeAnswerList, makeAgreement, openAgreement, fillDetails, drawSignature, toPhotoStep, unlock };
+// Locks an answer the way the parents' page does (on a page that has agree-lock.js, e.g. after makeAgreement).
+function lockAnswer(page, keys, obj) {
+  return page.evaluate(({ keys, obj }) => agLock(keys.pub, keys.kid, obj), { keys, obj });
+}
+
+module.exports = { lockAnswer, routeAnswerList, makeAgreement, openAgreement, fillDetails, drawSignature, toPhotoStep, unlock };
