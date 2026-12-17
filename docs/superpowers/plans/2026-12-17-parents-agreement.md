@@ -199,28 +199,28 @@ test('Settings → Open agreements opens the page in place, with ⚙️ lit', as
 });
 
 test('database helpers: publish (one record), list, get, delete', async ({ page, context }) => {
-  const ans = (id, h) => ({ __id: id, v: 1, code: 'AB12CD', name: '', type: 'Parent agreement', box: '{"v":1}',
+  const ans = (id, h) => ({ __id: id, v: 1, code: 'AB23CD', name: '', type: 'Parent agreement', box: '{"v":1}',
     sentAt: new Date(Date.now() - h * 3600000).toISOString() });
-  await prepare(context, { docs: [ans('agr_AB12CD_aaaaaaaaaaaa', 2), ans('agr_AB12CD_bbbbbbbbbbbb', 1)] });
+  await prepare(context, { docs: [ans('agr_AB23CD_aaaaaaaaaaaa', 2), ans('agr_AB23CD_bbbbbbbbbbbb', 1)] });
   await routeAnswerList(context, page);
   await page.goto('/agreements.html');
-  const data = { v: 1, code: 'AB12CD', title: 'T', rules: ['r1', 'r2'], punish: ['p'], contact: 'c', kid: 'k', key: {} };
-  expect(await page.evaluate(d => taPublishAgreement('AB12CD', d), data)).toBe(true);
-  expect(await page.evaluate(d => taPublishAgreement('AB12CD', d), data)).toBe(true);
-  const recs = await page.evaluate(() => window.__fakeDocs.filter(d => d.__id === 'agree-AB12CD'));
+  const data = { v: 1, code: 'AB23CD', title: 'T', rules: ['r1', 'r2'], punish: ['p'], contact: 'c', kid: 'k', key: {} };
+  expect(await page.evaluate(d => taPublishAgreement('AB23CD', d), data)).toBe(true);
+  expect(await page.evaluate(d => taPublishAgreement('AB23CD', d), data)).toBe(true);
+  const recs = await page.evaluate(() => window.__fakeDocs.filter(d => d.__id === 'agree-AB23CD'));
   expect(recs).toHaveLength(1);
-  expect(recs[0]).toMatchObject({ v: 1, code: 'TAUSER', type: 'TA_SYNC:AGREE', title: 'AB12CD', name: '', score: 2 });
+  expect(recs[0]).toMatchObject({ v: 1, code: 'TAUSER', type: 'TA_SYNC:AGREE', title: 'AB23CD', name: '', score: 2 });
   expect(JSON.parse(recs[0].data)).toEqual(data);
   expect(await page.evaluate(() => taPublishAgreement('123456', { rules: [] }))).toBe(false);
-  const list = await page.evaluate(() => taAgreeListAnswers('AB12CD'));
-  expect(list.map(x => x.id).sort()).toEqual(['agr_AB12CD_aaaaaaaaaaaa', 'agr_AB12CD_bbbbbbbbbbbb']);
+  const list = await page.evaluate(() => taAgreeListAnswers('AB23CD'));
+  expect(list.map(x => x.id).sort()).toEqual(['agr_AB23CD_aaaaaaaaaaaa', 'agr_AB23CD_bbbbbbbbbbbb']);
   expect(list.every(x => x.sentAt > 0)).toBe(true);
-  const got = await page.evaluate(() => taAgreeGetAnswers(['agr_AB12CD_aaaaaaaaaaaa', 'agr_AB12CD_zzzzzzzzzzzz']));
-  expect(got[0]).toMatchObject({ id: 'agr_AB12CD_aaaaaaaaaaaa', code: 'AB12CD', box: '{"v":1}' });
+  const got = await page.evaluate(() => taAgreeGetAnswers(['agr_AB23CD_aaaaaaaaaaaa', 'agr_AB23CD_zzzzzzzzzzzz']));
+  expect(got[0]).toMatchObject({ id: 'agr_AB23CD_aaaaaaaaaaaa', code: 'AB23CD', box: '{"v":1}' });
   expect(got[0].sentAt).toBeGreaterThan(0);
   expect(got[1]).toBeNull();
-  expect(await page.evaluate(ids => taDeleteAgreementOnline('AB12CD', ids), list.map(x => x.id))).toBe(true);
-  expect(await page.evaluate(() => window.__fakeDocs.filter(d => /AB12CD/.test(d.__id)).length)).toBe(0);
+  expect(await page.evaluate(ids => taDeleteAgreementOnline('AB23CD', ids), list.map(x => x.id))).toBe(true);
+  expect(await page.evaluate(() => window.__fakeDocs.filter(d => /AB23CD/.test(d.__id)).length)).toBe(0);
 });
 
 test('agreements and the key are synced and go into the backup file', async ({ page, context }) => {
@@ -338,7 +338,7 @@ test('Save says what is missing', async ({ page, context }) => {
 });
 
 test('a device with agreements but no key never makes a new key', async ({ page, context }) => {
-  const a = { code: 'AB12CD', title: 'Sinf qoidalari', rules: ['r'], punish: ['p'], contact: 'c', createdAt: new Date().toISOString() };
+  const a = { code: 'AB23CD', title: 'Sinf qoidalari', rules: ['r'], punish: ['p'], contact: 'c', createdAt: new Date().toISOString() };
   await prepare(context, { storage: { ta_agreements: JSON.stringify([a]) } });
   await page.goto('/agreements.html'); await hideNotices(page);
   await expect(page.locator('.ag-key-warn')).toContainText("Your key hasn't arrived on this device yet");
@@ -357,11 +357,11 @@ test('Preview hands the form to the parents\' page', async ({ page, context }) =
 });
 
 test('Delete asks, then removes the agreement, its record and its answers', async ({ page, context }) => {
-  // storage: ta_agreements [a AB12CD 'Sinf qoidalari'] + ta_agree_keys (made in a blank page with agMakeKeys);
-  // docs: agree-AB12CD record + agr_AB12CD_aaaaaaaaaaaa + agr_AB12CD_bbbbbbbbbbbb; routeAnswerList(context, page)
+  // storage: ta_agreements [a AB23CD 'Sinf qoidalari'] + ta_agree_keys (made in a blank page with agMakeKeys);
+  // docs: agree-AB23CD record + agr_AB23CD_aaaaaaaaaaaa + agr_AB23CD_bbbbbbbbbbbb; routeAnswerList(context, page)
   // first: page.once('dialog', d => d.dismiss()) → click 🗑 Delete → all 3 records still there, card still there
   // then: page.once('dialog', d => { expect(d.message()).toContain('"Sinf qoidalari" and its 2 answers'); d.accept(); })
-  // → click 🗑 Delete → no __fakeDocs id containing AB12CD, agList() is [], no .ag-card, toast '🗑 Deleted'
+  // → click 🗑 Delete → no __fakeDocs id containing AB23CD, agList() is [], no .ag-card, toast '🗑 Deleted'
 });
 ```
 
@@ -395,9 +395,9 @@ git commit -m "Parents' agreement: write, save, put online, Copy link, edit, pre
   `class="light-theme sk-body sk-air" id="skBody"`, `<main class="sk-app" id="agApp" aria-live="polite">`; scripts
   `js/uz-cyrillic.js`, `js/agree-lock.js`, then `<script type="module" src="js/agree.js?v=…">`), `js/agree.js`, `css/agree.css`
 - Modify: `tests/support/agree.js` — add `makeAgreement(page)` (on blank.html with agree-lock.js: returns
-  `{ keys, data }`, `data = { v: 1, code: 'AB12CD', title: 'Sinf qoidalari', rules: ['Darsga kechikmaslik', 'Uy vazifasini bajarish', 'Telefon <b>ishlatmaslik</b>'], punish: ["Qo'shimcha uy vazifasi", 'Darsdan keyin qolish'], contact: '+998 90 000 00 00 · @teacher_uz', kid, key: keys.pub }`),
-  `openAgreement(page, data)` (routes `/documents\/results\/agree-AB12CD/` to the REST shape
-  `{ fields: { type: { stringValue: 'TA_SYNC:AGREE' }, data: { stringValue: JSON.stringify(data) } } }`, then `goto('/agree.html?a=AB12CD')`),
+  `{ keys, data }`, `data = { v: 1, code: 'AB23CD', title: 'Sinf qoidalari', rules: ['Darsga kechikmaslik', 'Uy vazifasini bajarish', 'Telefon <b>ishlatmaslik</b>'], punish: ["Qo'shimcha uy vazifasi", 'Darsdan keyin qolish'], contact: '+998 90 000 00 00 · @teacher_uz', kid, key: keys.pub }`),
+  `openAgreement(page, data)` (routes `/documents\/results\/agree-AB23CD/` to the REST shape
+  `{ fields: { type: { stringValue: 'TA_SYNC:AGREE' }, data: { stringValue: JSON.stringify(data) } } }`, then `goto('/agree.html?a=AB23CD')`),
   `fillDetails(page)` (step 1: `Test Parent` / `90 123 45 67` / `Test Child`, then `Keyingi →` — lands on the rules),
   `drawSignature(page)` (20 mouse moves on `#agPad`), `toPhotoStep(page)` (from the rules: `Keyingi →` ×2, `Ha`,
   `drawSignature`, `Keyingi →`), `unlock(page, keys, box)`
@@ -465,8 +465,8 @@ test('a parent agrees: details, rules, punishments, Ha, signature, photo → one
   await expect(page.locator('#agApp')).toContainText("Rahmat! Roziligingiz o'qituvchiga yuborildi.");
   const recs = await page.evaluate(() => window.__fakeDocs.filter(d => /^agr_/.test(d.__id)));
   expect(recs).toHaveLength(1);
-  expect(recs[0].__id).toMatch(/^agr_AB12CD_[a-z0-9]{12}$/);
-  expect(recs[0]).toMatchObject({ v: 1, code: 'AB12CD', name: '', type: 'Parent agreement' });
+  expect(recs[0].__id).toMatch(/^agr_AB23CD_[a-z0-9]{12}$/);
+  expect(recs[0]).toMatchObject({ v: 1, code: 'AB23CD', name: '', type: 'Parent agreement' });
   expect(recs[0].sentAt).toBeTruthy(); expect('submittedAt' in recs[0]).toBe(false);
   expect(recs[0].box.length).toBeLessThan(60000);
   expect(recs[0].box).not.toContain('Test Parent'); expect(recs[0].box).not.toContain('901234567');
@@ -497,15 +497,15 @@ test('step 1 and the signature say what is missing', async ({ page, context }) =
 
 test('a failed send keeps the answer on the phone; Qayta yuborish sends the same record once', async ({ page, context }) => {
   // after open: page.evaluate(() => { window.__failWrites = 99; window.__agSendTimeoutMs = 500; })
-  // flow + shot + Yuborish → 'Qayta yuborish' visible; JSON.parse(localStorage.ta_agree_unsent) has 1 key matching /^agr_AB12CD_/
+  // flow + shot + Yuborish → 'Qayta yuborish' visible; JSON.parse(localStorage.ta_agree_unsent) has 1 key matching /^agr_AB23CD_/
   // page.evaluate(() => { window.__failWrites = 0 }) → click 'Qayta yuborish' → 'Rahmat!'; exactly 1 agr_ record whose id is that key;
   // ta_agree_unsent is null
 });
 
 test('kept answers are sent when the link is opened again, never twice', async ({ page, context }) => {
-  // prepare(context, { empty: true, rules: true, docs: [existing agr_AB12CD_bbbbbbbbbbbb record] });
-  // addInitScript: localStorage.ta_agree_unsent = { agr_AB12CD_aaaaaaaaaaaa: { code, box, at: now }, agr_AB12CD_bbbbbbbbbbbb: { code, box, at: now } }
-  // open the link → poll: one record agr_AB12CD_aaaaaaaaaaaa (sentAt set), still one agr_AB12CD_bbbbbbbbbbbb; ta_agree_unsent becomes null
+  // prepare(context, { empty: true, rules: true, docs: [existing agr_AB23CD_bbbbbbbbbbbb record] });
+  // addInitScript: localStorage.ta_agree_unsent = { agr_AB23CD_aaaaaaaaaaaa: { code, box, at: now }, agr_AB23CD_bbbbbbbbbbbb: { code, box, at: now } }
+  // open the link → poll: one record agr_AB23CD_aaaaaaaaaaaa (sentAt set), still one agr_AB23CD_bbbbbbbbbbbb; ta_agree_unsent becomes null
 });
 
 test('camera refused → Rasm tanlash gives the photo', async ({ page, context }) => {
@@ -522,7 +522,7 @@ test.describe('inside Telegram', () => {
 });
 
 test('an unknown or deleted agreement says the link no longer works', async ({ page, context }) => {
-  // route agree-AB12CD → 404 → 'Bu havola endi ishlamaydi.'; goto '/agree.html?a=xx' → same text
+  // route agree-AB23CD → 404 → 'Bu havola endi ishlamaydi.'; goto '/agree.html?a=xx' → same text
 });
 
 test('preview shows the teacher\'s unsaved text with a banner, and Send writes nothing', async ({ page, context }) => {
@@ -583,7 +583,7 @@ git commit -m "Parents' agreement: the parents' page (Uzbek Latin/Cyrillic, sign
   `Javob: Ha`, `Imzo` (the path, large), `Rasm` (the photo). Printing: `body.ag-printing` hides everything but `#agSheet`.
 
 - [ ] **Step 1: Write the failing tests** (seed keys + boxes made with `agMakeKeys`/`agLock` on blank.html via `tests/support/agree.js`
-  — add `lockAnswer(page, keys, obj)`; `ta_agreements` with `AB12CD` and its `onlineSig`, `ta_agree_keys`; answer records in `docs`;
+  — add `lockAnswer(page, keys, obj)`; `ta_agreements` with `AB23CD` and its `onlineSig`, `ta_agree_keys`; answer records in `docs`;
   `routeAnswerList(context, page)`)
 
 ```js
@@ -592,17 +592,17 @@ test('answers: one row per family (newest), siblings apart, a locked one says so
   //          A2 same phone, child ' child  one ' parent 'Parent Newer' now-1h; A3 same phone, child 'Child Two' parent 'Parent Two';
   //          A4 locked with another key (agMakeKeys again)
   // open agreements.html →
-  await expect(page.locator('.ag-card[data-code="AB12CD"] .ag-answer')).toHaveCount(3);
+  await expect(page.locator('.ag-card[data-code="AB23CD"] .ag-answer')).toHaveCount(3);
   await expect(page.locator('.ag-card')).toContainText('Parent Newer');
   await expect(page.locator('.ag-card')).not.toContainText('Parent Older');
   await expect(page.locator('.ag-card')).toContainText('Parent Two');
   await expect(page.locator('.ag-card')).toContainText("🔒 Can't open this answer on this device");
   await expect(page.locator('.ag-card')).toContainText('3 answers');
   await expect(page.locator('.ag-answer img.ag-photo').first()).toBeVisible();
-  expect(await page.evaluate(() => window.__agLoadInfo.AB12CD)).toEqual({ listed: 4, fetched: 4 });
+  expect(await page.evaluate(() => window.__agLoadInfo.AB23CD)).toEqual({ listed: 4, fetched: 4 });
   await page.reload();
   await expect(page.locator('.ag-card .ag-answer')).toHaveCount(3);
-  expect(await page.evaluate(() => window.__agLoadInfo.AB12CD)).toEqual({ listed: 4, fetched: 0 });
+  expect(await page.evaluate(() => window.__agLoadInfo.AB23CD)).toEqual({ listed: 4, fetched: 0 });
 });
 
 test('a forged answer can\'t run anything on the teacher\'s page', async ({ page, context }) => {
@@ -625,8 +625,8 @@ test('no internet → the answers kept on this device still show, with a note', 
 });
 
 test('parents\' answers never mix with exercise results', async ({ page, context }) => {
-  // prepare with data.results(now) + one answer record AB12CD (no submittedAt); goto '/index.html';
-  // waitForFunction(__allResults.length > 0); expect no __allResults / __plainCompletions entry with type 'Parent agreement' or code 'AB12CD'
+  // prepare with data.results(now) + one answer record AB23CD (no submittedAt); goto '/index.html';
+  // waitForFunction(__allResults.length > 0); expect no __allResults / __plainCompletions entry with type 'Parent agreement' or code 'AB23CD'
 });
 ```
 
