@@ -109,6 +109,9 @@ few months of normal use (1 teacher account in heavy use, ~20 more accounts, ~10
    `TELEGRAM_BOT_TOKEN`; without them nothing is posted (no error for students). If the bot token leaks, anyone can post as the bot —
    make a new one with @BotFather (/revoke) and save it again.
 
+25. **Parents' agreement: the camera may not open inside Telegram/Instagram** (parents often open links there). The page then says
+   "open in Chrome/Safari" and always offers "🖼 Rasm tanlash" (choose a photo instead), so nobody is stuck — but some parents will need that extra step.
+
 **Less likely (< 20 %) but serious**
 18. **"Delete all results"** — its marker is allowed since the lock (2026-09-30). A deletion made on one device reaches the others' kept copy only at their weekly full re-read.
 6. **The database lock is on (rules published 2026-09-30; CP showed "🟢 The database is
@@ -163,6 +166,13 @@ few months of normal use (1 teacher account in heavy use, ~20 more accounts, ~10
     daily limit is used up, or the Cloudflare setup (KV `loom-writings` + Cron) isn't done, writings **wait** (never lost) and
     results tables / results links show ⏳ until it works again. Also: **anyone with a results link can read the writings on it**
     (the teacher's choice).
+26. **Parents' agreement: anyone with an agreement's link can send fake answers** — anyone can lock an answer with the public key. Loom shows
+   every answer as plain text and never runs it; the photo and the signature help the teacher spot fakes.
+27. **Parents' agreement: lost password AND no backup file → the private key is gone and no answer can be opened** (sync is encrypted with the
+   password; the backup file also holds the key). Remind the teacher about Settings → Backup after the first agreement is made.
+28. **Parents' agreement: answers take room.** Each answer (photo + signature) is a record of about 20–30 KB in the database (measured 20 KB with a plain
+   test photo; 100 parents ≈ 2–3 MB), downloaded once per teacher device and then kept there (IndexedDB) — counts toward the free plan's storage/downloads.
+29. **Parents' agreement: answers kept on a device stay there** if the agreement is deleted on another device, until that device's own 🗑 Delete (small privacy note).
 
 ## Automatic tests — run them before every merge
 
@@ -933,6 +943,28 @@ writing's band goes in "Other result". Results for writing: `viewSkillWriting` (
   hour (`tgsent:<hash>:<date>:x<id>`), the link as "📚 Step 9 · Listening / note / 👉 Open the exercise" (only `skill.html` links to the
   teacher's site, `TG_LINK_RE`); 📨 Send now = job `tg-extra` {code, id} — the helper reads the text from the plan online, never from the request
   (once a minute each). Off stops them too. `tgSyncNow` runs one at a time (`tgSyncChain`) so Send now waits for the plan to be online.
+- **Parents' agreement (teacher, 2026-12-17)**: parents read the teacher's rules and punishments, agree, sign and add a face photo, from a link.
+  Teacher: Settings → "📝 Parents' agreement" → Open agreements (`agreements.html`, `js/pages/agreements.js`, `css/agreements.css`; in Settings, ⚙️ stays lit).
+  An agreement = title, rules, punishments (one per line; numbers/bullets/blank lines cleaned), contact → `ta_agreements` (synced, in the backup). Its
+  **code**: 6 of `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` with a letter and a digit (`/^[A-Z2-9]{6}$/`, never `TAUSER`). Buttons: 🔗 Copy link
+  (`agree.html?a=<code>`), 👁 Preview (hands the unsaved form to the parents' page, `ta_agree_preview`, sends nothing), ✎ Edit (same code, put online again),
+  🗑 Delete (asks; deletes the record, its answers online and the answers kept on this device). **Online**: `results/agree-<code>` (`TA_SYNC:AGREE`,
+  `taPublishAgreement`, delete then create) with the text, the contact and the **public key**; no change to `firestore.rules`. **Keys**: made once
+  (`agMakeKeys` in `js/agree-lock.js`, RSA-OAEP 2048 wrapping an AES-GCM key) → `ta_agree_keys` (synced = encrypted with the password, in the backup);
+  **the private key never goes online**. A device that has agreements but no key never makes a new key (it would make every old answer unopenable) —
+  it shows a warning (`.ag-key-warn`) and the answers stay 🔒.
+  Parents (`agree.html`, `js/agree.js`, `css/agree.css`): Uzbek Latin, a switch to Cyrillic (`js/uz-cyrillic.js`, `ta_agree_lang`); name, phone, child → rules →
+  punishments → "Bu jazolarga rozimisiz?" **Ha / Yo'q** (Yo'q shows the teacher's contact and sends nothing) → signature → face photo (camera in a circle;
+  "🖼 Rasm tanlash" when the camera is refused or missing; inside Telegram/Instagram an "open in Chrome/Safari" card) → Yuborish. All text is escaped.
+  The answer is locked with the public key (`agLock`) and saved as `{ v: 1, code, name: '', type: 'Parent agreement', sentAt, box }`, id `agr_<code>_<12 a-z0-9>`;
+  **no `submittedAt`** — so it never enters exercise results or the results listener (and nothing personal is outside `box`). It is kept on the phone
+  (`ta_agree_unsent`) until the save is confirmed and sent again when a link is opened again (same id, never two records). The parents' page uses only the keys
+  `ta_agree_lang`, `ta_agree_unsent`, `ta_agree_preview`.
+  Answers on the teacher's page: ids listed over REST with a field mask (`taAgreeListAnswers`), only new ones downloaded (`taAgreeGetAnswers`), kept in
+  IndexedDB `ta_agree_answers<ns>`, opened with the private key (`agUnlock`); one row per family (phone digits + child, the newest), a row opens a
+  printable sheet (`#agSheet`, Uzbek labels in the parent's letters, the rules as the parent saw them; 🖨 Print, and printing while it's open prints only it).
+  Everything in an answer is shown as plain text — a forged answer can't run anything. Size: see risk 28. Tests: `tests/agree-lock.spec.js`,
+  `agree-teacher.spec.js`, `agree-parent.spec.js` (helpers `tests/support/agree.js`).
 - **Speaking Journey (teacher, 2026-11-09)**: **Speaking** follows the teacher's "Speaking Journey" (20 topics: 1 Daily Routine,
   2 Family, 3 Home & Living, 4 Food & Meals, 5 Free Time, 6 Friends, 7 School & Education, 8 Hobbies & Sports, 9 Shopping, 10 Your City,
   11 Holidays, 12 Future Plans, 13 Jobs & Careers, 14 Clothes & Fashion, 15 Transport, 16 Animals & Pets, 17 Health & Lifestyle,
