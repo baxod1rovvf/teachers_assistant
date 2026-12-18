@@ -9,7 +9,7 @@
 // Uzbek only: Latin, or Cyrillic by the switch (ta_agree_lang); T() converts the page's words and the teacher's text,
 // never what the parent typed. Every text is escaped before it goes into HTML.
 // agree.html?preview=1: the teacher's 👁 Preview (raw ta_agree_preview) — a banner, nothing loaded from or sent to the database.
-// Raw localStorage keys only: ta_agree_lang, ta_agree_unsent, ta_agree_preview. Test hook: window.__agSendTimeoutMs.
+// Raw localStorage keys only: ta_agree_lang, ta_agree_unsent, ta_agree_preview. Test hooks: window.__agSendTimeoutMs, __agSlowNoteMs, __agFetchMs.
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCefg2YghdSneABh0ZOUu3-snO4soVw0lA",
@@ -49,6 +49,7 @@ const state = {
   strokes: [],                     // the signature: strokes of [x, y] in the 600 × 240 box
   photo: '',                       // JPEG data URL, 240 × 240
   sending: false,
+  slow: false,                     // sending has taken a while: a line says the answer is kept on the phone
   pending: null,                   // { id, box } — made once per Send; Qayta yuborish sends the same
   dbStarted: false
 };
@@ -89,6 +90,8 @@ function loadFirestore() {
 }
 // Offline, Firestore doesn't refuse a write — it waits. Each step gives up after a while.
 const sendTimeout = () => window.__agSendTimeoutMs || 12000;
+const slowNoteAfter = () => window.__agSlowNoteMs || 10000;   // after this long "Yuborilmoqda…" says the answer is kept here
+const fetchTimeout = () => window.__agFetchMs || 20000;        // the agreement itself: after this long, the offline screen
 function within(promise, ms) {
   return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { code: 'timeout' })), ms))]);
 }
@@ -150,10 +153,13 @@ async function loadAgreement() {
   if (!CODE_RE.test(state.code)) { go('gone'); return; }
   go('loading');
   let res, doc;
-  try { res = await fetch(BASE + 'agree-' + state.code + KEY); } catch (e) { go('offline'); return; }
-  if (res.status === 404) { go('gone'); return; }
-  if (!res.ok) { go('offline'); return; }
-  try { doc = await res.json(); } catch (e) { go('offline'); return; }
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), fetchTimeout());   // a dead connection can hang for minutes
+  try {
+    try { res = await fetch(BASE + 'agree-' + state.code + KEY, { signal: ctl.signal }); } catch (e) { go('offline'); return; }
+    if (res.status === 404) { go('gone'); return; }
+    if (!res.ok) { go('offline'); return; }
+    try { doc = await res.json(); } catch (e) { go('offline'); return; }
+  } finally { clearTimeout(timer); }
   const f = doc && doc.fields;
   let data = null;
   if (f && f.type && f.type.stringValue === 'TA_SYNC:AGREE' && f.data && typeof f.data.stringValue === 'string') {
@@ -192,7 +198,8 @@ const DRAW = {
   no: () => page(lead(T("O'qituvchi bilan bog'laning:")) + '<p class="ag-contact">' + esc(T(state.data.contact)) + '</p>' + nav(true, '')),
   sign: drawSign,
   photo: drawPhoto,
-  sending: () => top() + head() + center('<span class="sk-spin ag-spin" aria-hidden="true"></span>', T('Yuborilmoqda…')),
+  sending: () => top() + head() + center('<span class="sk-spin ag-spin" aria-hidden="true"></span>', T('Yuborilmoqda…'), state.slow
+    ? '<p class="ag-slow">' + esc(T("Javobingiz shu telefonda saqlanib turibdi. Internet yomon bo'lsa, havolani keyinroq qayta oching — javob o'zi yuboriladi.")) + '</p>' : ''),
   thanks: () => top() + head() + center('✅', T("Rahmat! Roziligingiz o'qituvchiga yuborildi.")),
   failed: () => top() + head() + center('', T("Yuborib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."), button('resend', 'sk-btn-main', T('Qayta yuborish')))
 };
@@ -468,7 +475,9 @@ async function send() {
   if (state.sending) return;
   if (!state.photo) { showErr('Iltimos, rasmga oling yoki rasm tanlang.'); return; }
   state.sending = true;
+  state.slow = false;
   go('sending');
+  const slowTimer = setTimeout(() => { state.slow = true; if (state.step === 'sending') render(); }, slowNoteAfter());
   try {
     if (state.preview) { await wait(400); go('thanks'); return; }
     if (!state.pending) {
@@ -490,7 +499,9 @@ async function send() {
     console.warn('Agreement: could not send', e);
     go('failed');
   } finally {
+    clearTimeout(slowTimer);
     state.sending = false;
+    state.slow = false;
   }
 }
 

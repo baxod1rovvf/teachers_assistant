@@ -1,5 +1,6 @@
 // Uzbek Latin → Cyrillic for the parents' page. Texts are written in Latin; this turns them into Cyrillic.
-// Words that already hold a Cyrillic letter, e-mail/@names and web addresses are left as they are.
+// Words that already hold a Cyrillic letter, e-mail/@names and web addresses (also without https://, like t.me/teacher_uz or
+// ustoz.uz) are left as they are.
 function uzLatinToCyr(text) {
   if (typeof text !== 'string') return '';
   return text.split(/(\s+)/).map(uzTokenToCyr).join('');
@@ -8,6 +9,7 @@ function uzLatinToCyr(text) {
 function uzTokenToCyr(tok) {
   if (!tok || /\s/.test(tok[0])) return tok;
   if (tok.includes('@') || tok.includes('://') || tok.includes('www.') || /[\u0400-\u04FF]/.test(tok)) return tok;
+  if (/[a-z0-9-]+\.[a-z]{2,}(?:\/|[),.;:!?]*$)/i.test(tok)) return tok;   // a domain: name.uz, t.me/…, instagram.com/…
   const low = tok.toLowerCase().length === tok.length ? tok.toLowerCase() : tok;
   const isApos = c => !!c && "'ʻʼ‘’`".includes(c);
   const SINGLE = { a: 'а', b: 'б', c: 'ц', d: 'д', f: 'ф', g: 'г', h: 'ҳ', i: 'и', j: 'ж', k: 'к', l: 'л', m: 'м', n: 'н',

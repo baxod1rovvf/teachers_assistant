@@ -171,6 +171,47 @@ test('closed while sending: the answer is kept before the first try and sent whe
   expect(errors).toEqual([]);
 });
 
+test('a slow send says the answer is kept on the phone (Latin and Cyrillic), and the note goes when it arrives', async ({ page, context }) => {
+  await prepare(context, { empty: true }); const errors = watchErrors(page);
+  const { data } = await makeAgreement(page);
+  await openAgreement(page, data);
+  await page.evaluate(() => { window.__holdWrites = true; window.__agSlowNoteMs = 1500; });      // a dead connection: the write just waits
+  await fillDetails(page);
+  await toPhotoStep(page);
+  await page.getByRole('button', { name: '📸 Rasmga olish' }).click();
+  await btn(page, 'Yuborish').click();
+  const NOTE = "Javobingiz shu telefonda saqlanib turibdi. Internet yomon bo'lsa, havolani keyinroq qayta oching — javob o'zi yuboriladi.";
+  await expect(page.locator('#agApp')).toContainText('Yuborilmoqda…');
+  expect(await page.locator('#agApp').textContent()).not.toContain(NOTE);                       // not at once
+  await expect(page.locator('#agApp')).toContainText(NOTE);
+  await page.locator('#agLangCyr').click();
+  await expect(page.locator('#agApp')).toContainText('Юборилмоқда…');
+  await expect(page.locator('#agApp')).toContainText('Жавобингиз шу телефонда сақланиб турибди. Интернет ёмон бўлса, ҳаволани кейинроқ қайта очинг — жавоб ўзи юборилади.');
+  await page.evaluate(() => window.__releaseWrites());
+  await expect(page.locator('#agApp')).toContainText('Раҳмат!');
+  await expect(page.locator('#agApp')).not.toContainText('Жавобингиз шу телефонда');
+  expect(await answers(page)).toHaveLength(1);
+  expect(errors).toEqual([]);
+});
+
+test('an agreement that takes too long to load → the offline screen, and Qayta urinish loads it', async ({ page, context }) => {
+  await prepare(context, { empty: true }); const errors = watchErrors(page);
+  const { data } = await makeAgreement(page);
+  await context.addInitScript(() => { window.__agFetchMs = 500; });
+  let answer = false;
+  await page.route(/documents\/results\/agree-AB23CD/, route => {
+    if (!answer) return;                                                                          // a request that never answers
+    route.fulfill({ contentType: 'application/json',
+      body: JSON.stringify({ fields: { type: { stringValue: 'TA_SYNC:AGREE' }, data: { stringValue: JSON.stringify(data) } } }) });
+  });
+  await page.goto('/agree.html?a=AB23CD');
+  await expect(page.locator('#agApp')).toContainText("📶 Internet yo'q. Qayta urinib ko'ring.", { timeout: 5000 });
+  answer = true;
+  await btn(page, 'Qayta urinish').click();
+  await expect(page.locator('#agApp')).toContainText('Sinf qoidalari');
+  expect(errors).toEqual([]);
+});
+
 test('kept answers are sent when the link is opened again, never twice', async ({ page, context }) => {
   const existing = { __id: 'agr_AB23CD_bbbbbbbbbbbb', v: 1, code: 'AB23CD', name: '', type: 'Parent agreement', box: 'box-b',
     sentAt: new Date(Date.now() - 3600000).toISOString() };

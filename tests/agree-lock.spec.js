@@ -13,7 +13,10 @@ test('uzLatinToCyr turns Uzbek Latin into Cyrillic and leaves the rest alone', a
     ["ma'no", 'маъно'], ["Yo'q", 'Йўқ'], ["yo'l", 'йўл'], ['o‘g‘il', 'ўғил'], ['OʻZBEKISTON', 'ЎЗБЕКИСТОН'],
     ["Qo'shimcha uy vazifasi", 'Қўшимча уй вазифаси'], ['Darsdan keyin qolish', 'Дарсдан кейин қолиш'],
     ['telefon: +998 90 123 45 67', 'телефон: +998 90 123 45 67'], ['@teacher_uz va https://t.me/x', '@teacher_uz ва https://t.me/x'],
-    ['Салом dunyo', 'Салом дунё'], ["'da ochish", "'да очиш"], ['🙂 Rahmat!', '🙂 Раҳмат!']];
+    ['Салом dunyo', 'Салом дунё'], ["'da ochish", "'да очиш"], ['🙂 Rahmat!', '🙂 Раҳмат!'],
+    // links without https:// stay as they are too
+    ['Kanal: t.me/teacher_uz', 'Канал: t.me/teacher_uz'], ['instagram.com/ustoz', 'instagram.com/ustoz'], ['Sayt: ustoz.uz, rahmat', 'Сайт: ustoz.uz, раҳмат'],
+    ['8.30 dan oldin', '8.30 дан олдин'], ['va h.k.', 'ва ҳ.к.']];
   for (const [lat, cyr] of pairs) expect(await page.evaluate(t => uzLatinToCyr(t), lat), lat).toBe(cyr);
   expect(await page.evaluate(() => [uzLatinToCyr(null), uzLatinToCyr(undefined), uzLatinToCyr(5), uzLatinToCyr('')])).toEqual(['', '', '', '']);
 });

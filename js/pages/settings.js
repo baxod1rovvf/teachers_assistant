@@ -138,7 +138,13 @@ function onBackupFileChosen(input) {
       saveBackupFile(buildBackup(), '_before-restore'); // the way back
       TA_BACKUP_KEYS.forEach(k => {
         try {
-          if (k in data) localStorage.setItem(k, data[k]);
+          // the parents' agreement keys and agreements are joined with the file's, never replaced or removed (taAgreeJoin* in
+          // js/sync.js): a key that's lost leaves every answer locked with it unopenable
+          if (k === 'ta_agree_keys' || k === 'ta_agreements') {
+            const cur = localStorage.getItem(k), joined = (k === 'ta_agree_keys' ? taAgreeJoinKeys : taAgreeJoinList)(cur, k in data ? data[k] : null);
+            if (joined !== null && joined !== cur) localStorage.setItem(k, joined);
+          }
+          else if (k in data) localStorage.setItem(k, data[k]);
           else if (k !== 'ta_theme' && k !== 'ta_sound_enabled') localStorage.removeItem(k);
         } catch (e) { /* storage full: the rest still restores */ }
       });

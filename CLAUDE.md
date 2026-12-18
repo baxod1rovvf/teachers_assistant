@@ -169,7 +169,10 @@ few months of normal use (1 teacher account in heavy use, ~20 more accounts, ~10
 26. **Parents' agreement: anyone with an agreement's link can send fake answers** — anyone can lock an answer with the public key. Loom shows
    every answer as plain text and never runs it; the photo and the signature help the teacher spot fakes.
 27. **Parents' agreement: lost password AND no backup file → the private key is gone and no answer can be opened** (sync is encrypted with the
-   password; the backup file also holds the key). Remind the teacher about Settings → Backup after the first agreement is made.
+   password; the backup file also holds the key). Remind the teacher about Settings → Backup after the first agreement is made. **The other side:
+   the backup file is plain text (JSON) with the private key in it** — the file (or the teacher's password) unlocks every parent's photo, signature
+   and phone number, so keep the backup file private (not in a class chat, not on a shared computer). Since 2026-12-18 a restore or sync never
+   removes a key or an agreement: a restore adds the file's keys and agreements to the device's (it used to delete them when the file had none).
 28. **Parents' agreement: answers take room.** Each answer (photo + signature) is a record of about 20–30 KB in the database (measured 20 KB with a plain
    test photo; 100 parents ≈ 2–3 MB), downloaded once per teacher device and then kept there (IndexedDB) — counts toward the free plan's storage/downloads.
 29. **Parents' agreement: answers kept on a device stay there** if the agreement is deleted on another device, until that device's own 🗑 Delete (small privacy note).
@@ -254,7 +257,7 @@ real students' names or results into the repository (it is public).
 - "Download backup" (`downloadBackup` in `js/pages/settings.js`) puts the app's data **and**
   `results: [...]` — every record of this teacher's exercise/points codes, with its database id
   as `__id` — into one JSON file (`taResultsForBackup` in firebase.js reads the teacher's codes
-  first). Restoring such a file offers two checkboxes: the app data (replaces it, as before)
+  first). Restoring such a file offers two checkboxes: the app data (replaces it, as before — except the parents' agreement keys and agreements, which are joined with the device's, never removed)
   and "put back results deleted from the database" (`taRestoreResults`: reads the codes fresh,
   re-creates only missing ids with `setDoc`, `submittedAt: serverTimestamp()` and `restoredAt`;
   skips `ta-reset` markers, `TA_SYNC:*`, and results of codes the teacher deleted on purpose).
@@ -945,14 +948,22 @@ writing's band goes in "Other result". Results for writing: `viewSkillWriting` (
   (once a minute each). Off stops them too. `tgSyncNow` runs one at a time (`tgSyncChain`) so Send now waits for the plan to be online.
 - **Parents' agreement (teacher, 2026-12-17)**: parents read the teacher's rules and punishments, agree, sign and add a face photo, from a link.
   Teacher: Settings → "📝 Parents' agreement" → Open agreements (`agreements.html`, `js/pages/agreements.js`, `css/agreements.css`; in Settings, ⚙️ stays lit).
-  An agreement = title, rules, punishments (one per line; numbers/bullets/blank lines cleaned), contact → `ta_agreements` (synced, in the backup). Its
+  An agreement = title, rules, punishments (one per line; numbers/bullets/blank lines cleaned — only "1. ", "2) ", "- ", "• ", "* " with a space after,
+  so "-5 ball" and "8.30 dan oldin kelish" stay), contact → `ta_agreements` (synced, in the backup). Its
   **code**: 6 of `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` with a letter and a digit (`/^[A-Z2-9]{6}$/`, never `TAUSER`). Buttons: 🔗 Copy link
   (`agree.html?a=<code>`), 👁 Preview (hands the unsaved form to the parents' page, `ta_agree_preview`, sends nothing), ✎ Edit (same code, put online again),
-  🗑 Delete (asks; deletes the record, its answers online and the answers kept on this device). **Online**: `results/agree-<code>` (`TA_SYNC:AGREE`,
+  🗑 Delete (asks; deletes the record, its answers online and the answers kept on this device; in `ta_agreements` it leaves `{ code, deleted }`, which
+  the page hides, so an older copy from another device or a backup can't bring it back). **Online**: `results/agree-<code>` (`TA_SYNC:AGREE`,
   `taPublishAgreement`, delete then create) with the text, the contact and the **public key**; no change to `firestore.rules`. **Keys**: made once
   (`agMakeKeys` in `js/agree-lock.js`, RSA-OAEP 2048 wrapping an AES-GCM key) → `ta_agree_keys` (synced = encrypted with the password, in the backup);
-  **the private key never goes online**. A device that has agreements but no key never makes a new key (it would make every old answer unopenable) —
-  it shows a warning (`.ag-key-warn`) and the answers stay 🔒.
+  **the private key never goes online**. **A key ring (2026-12-18)**: `ta_agree_keys` = `{ v: 2, keys: [{ kid, pub, priv, at }, …] }` (the first
+  one-key shape is still read). Two devices can each make a key (a new device whose sync didn't load): no key is ever thrown away — sync (`merge` →
+  `joinSides` in js/sync.js) and Settings → Restore join both sides' keys (`taAgreeJoinKeys`), and both sides' agreements by code, the newer
+  `deleted`/`editedAt`/`createdAt` winning (`taAgreeJoinList`; helpers at the top of js/sync.js, `taAgreeRing`). The **current key** = the earliest
+  `at` (the same on every device) — new agreements go online with it; an answer is opened with the key its box names (`kid`). A key is made only when
+  the ring is empty; a device that has agreements (not deleted ones) but no key never makes one — it shows a warning (`.ag-key-warn`) and the answers
+  stay 🔒. A slow send on the parents' page says after 10 s that the answer is kept on the phone; the agreement (20 s) and the answer list (20 s)
+  give up instead of loading for ever.
   Parents (`agree.html`, `js/agree.js`, `css/agree.css`): Uzbek Latin, a switch to Cyrillic (`js/uz-cyrillic.js`, `ta_agree_lang`); name, phone, child → rules →
   punishments → "Bu jazolarga rozimisiz?" **Ha / Yo'q** (Yo'q shows the teacher's contact and sends nothing) → signature → face photo (camera in a circle;
   "🖼 Rasm tanlash" when the camera is refused or missing; inside Telegram/Instagram an "open in Chrome/Safari" card) → Yuborish. All text is escaped.

@@ -1,7 +1,8 @@
 /* Parents' agreement — the teacher's page (agreements.html, opened from Settings).
    Loaded on every page in the background, so at load it only defines functions and registers the hooks (nothing is drawn or read here).
-   Agreements are kept in `ta_agreements`, the key pair in `ta_agree_keys` (both synced and in the backup). Each agreement is put online
-   as `results/agree-<code>` with the PUBLIC key only (taPublishAgreement, js/firebase.js). */
+   Agreements are kept in `ta_agreements` (a deleted one stays as { code, deleted }), the keys in the ring `ta_agree_keys` (both synced
+   and in the backup; sync and restore join them, never shrink them — taAgreeRing / taAgreeJoin* in js/sync.js). Each agreement is put
+   online as `results/agree-<code>` with the current PUBLIC key only (taPublishAgreement, js/firebase.js). */
 const AG_LS_LIST = 'ta_agreements';
 const AG_LS_KEYS = 'ta_agree_keys';
 const AG_MSG_NO_KEY = "🔒 Your key hasn't arrived on this device yet.";
@@ -16,15 +17,19 @@ let agKeysPending = null;   // one key being made at a time
 function agEsc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-function agList() {
+/* everything kept, deleted agreements ({ code, deleted }) too — whatever writes the list starts from this, so they stay */
+function agEntries() {
   try { const v = JSON.parse(localStorage.getItem(AG_LS_LIST) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
 }
+/* the agreements (not the deleted ones) — every reader goes through this */
+function agList() { return agEntries().filter(a => a && typeof a.code === 'string' && a.code && !a.deleted); }
 function agSaveList(list) { localStorage.setItem(AG_LS_LIST, JSON.stringify(list)); }
-function agKeys() {
-  try { const v = JSON.parse(localStorage.getItem(AG_LS_KEYS) || 'null'); return v && v.kid && v.pub && v.priv ? v : null; } catch (e) { return null; }
-}
-/* the keys; when there are none, a new pair only while this device has no agreements at all (a new key would leave every
-   earlier answer unopenable) and once sync has brought what it has */
+function agRing() { return taAgreeRing(localStorage.getItem(AG_LS_KEYS)); }
+/* the current key (the earliest — the same on every device): new agreements are put online with it */
+function agKeys() { return agRing()[0] || null; }
+function agKeyFor(kid) { return agRing().find(k => k.kid === kid) || null; }
+/* the keys; a new pair only while the ring is empty, this device has no agreements (a new key would leave every earlier answer
+   unopenable here) and sync has brought what it has */
 function agEnsureKeys() {
   const have = agKeys();
   if (have) return Promise.resolve(have);
@@ -37,36 +42,43 @@ function agEnsureKeys() {
     if (agKeys()) return agKeys();
     if (agList().length) return null;          // sync brought agreements but no key
     const keys = await agMakeKeys();
-    localStorage.setItem(AG_LS_KEYS, JSON.stringify(keys));
-    return keys;
+    if (agKeys()) return agKeys();             // a key came while this one was being made: that one is used, this one dropped
+    if (agList().length) return null;
+    localStorage.setItem(AG_LS_KEYS, JSON.stringify({ v: 2, keys: taAgreeRing(keys) }));
+    return agKeys();
   })().finally(() => { agKeysPending = null; });
   return agKeysPending;
 }
 function agNewCode() {
   const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ', digits = '23456789', all = letters + digits;
-  const used = agList().map(a => a.code);
+  const used = agEntries().map(a => a && a.code);   // never a deleted agreement's code either
   for (;;) {
     const b = new Uint8Array(6); crypto.getRandomValues(b);
     const code = Array.from(b, x => all[x % all.length]).join('');
     if (/[A-Z]/.test(code) && /[2-9]/.test(code) && !used.includes(code)) return code;
   }
 }
-/* a pasted list → clean lines: numbers/bullets off, blanks dropped, at most 30 lines of 300 characters */
+/* a pasted list → clean lines: numbers/bullets off (only when a space follows: "-5 ball" and "8.30 dan" stay), blanks dropped,
+   at most 30 lines of 300 characters */
 function agLines(text) {
-  return String(text || '').split(/\r?\n/).map(l => l.replace(/^\s*(?:\d+[.)]|[-•*])\s*/, '').trim()).filter(Boolean).slice(0, 30).map(l => l.slice(0, 300));
+  return String(text || '').split(/\r?\n/).map(l => l.replace(/^\s*(?:\d+[.)]|[-•*])(?=\s|$)\s*/, '').trim()).filter(Boolean).slice(0, 30).map(l => l.slice(0, 300));
 }
 function agSig(a, kid) {
   return taSha256(JSON.stringify([a.title, a.rules, a.punish, a.contact, kid])).slice(0, 16);
 }
-/* puts the agreement online when what's online isn't the current text → true when it is online and current */
+/* puts the agreement online (with the current key) when what's online isn't the current text → true when it is online and current */
 async function agPublish(a) {
   const keys = agKeys();
   if (!keys) return false;
   const sig = agSig(a, keys.kid);
   if (a.onlineSig === sig) return true;
-  const ok = await taPublishAgreement(a.code, { v: 1, code: a.code, title: a.title, rules: a.rules, punish: a.punish, contact: a.contact, kid: keys.kid, key: keys.pub, sig });
+  let ok = false;
+  try {
+    await agWaitDb();                          // js/firebase.js is a module and may still be loading
+    ok = await taPublishAgreement(a.code, { v: 1, code: a.code, title: a.title, rules: a.rules, punish: a.punish, contact: a.contact, kid: keys.kid, key: keys.pub, sig });
+  } catch (e) { ok = false; }
   if (!ok) return false;
-  const list = agList(), cur = list.find(x => x.code === a.code);
+  const list = agEntries(), cur = list.find(x => x && x.code === a.code && !x.deleted);
   if (cur) { cur.onlineSig = sig; agSaveList(list); }
   a.onlineSig = sig;
   return true;
@@ -147,10 +159,12 @@ async function agStoreForgetCode(code) {
   if (ids.length) await agStoreWrite([], ids);
 }
 
-/* js/firebase.js is a module and can still be loading when the page is first drawn */
+/* js/firebase.js is a module and can still be loading when the page is first drawn (waits 20 s; test hook window.__agDbWaitMs) */
 async function agWaitDb() {
-  for (let i = 0; i < 80 && !(window.taAgreeListAnswers && window.taAgreeGetAnswers); i++) await new Promise(r => setTimeout(r, 250));
-  if (!(window.taAgreeListAnswers && window.taAgreeGetAnswers)) throw new Error('database not loaded');
+  const ready = () => window.taPublishAgreement && window.taAgreeListAnswers && window.taAgreeGetAnswers;
+  const limit = window.__agDbWaitMs !== undefined ? window.__agDbWaitMs : 20000, start = Date.now();
+  while (!ready() && Date.now() - start < limit) await new Promise(r => setTimeout(r, 250));
+  if (!ready()) throw new Error('database not loaded');
 }
 /* the answers of one agreement: list the ids (cheap), download only the ones not kept, forget kept ones no longer listed */
 async function agLoadAnswers(code) {
@@ -184,9 +198,19 @@ function agLoadOnce(code) {
 /* what comes out of a box can be forged (anyone can lock an answer with the public key): only strings, cut to their limits */
 function agCut(v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; }
 function agStrings(a) { return Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, 30).map(x => x.slice(0, 300)) : []; }
-/* one decrypt per answer and key, even when a redraw asks again while it is running */
+const agBoxKids = new Map();    // id → the key id written in its box ('' when the box can't be read); a record never changes
+function agBoxKid(rec) {
+  if (!agBoxKids.has(rec.id)) {
+    let kid = '';
+    try { const b = JSON.parse(rec.box); if (b && typeof b.kid === 'string') kid = b.kid; } catch (e) { /* broken: no key opens it */ }
+    agBoxKids.set(rec.id, kid);
+  }
+  return agBoxKids.get(rec.id);
+}
+/* opened with the key of the ring the box was locked with (no such key here → 🔒); one decrypt per answer and key, even when a
+   redraw asks again while it is running */
 function agOpenAnswer(rec) {
-  const keys = agKeys();
+  const keys = agKeyFor(agBoxKid(rec));
   if (!keys) return agOpenNow(rec, null);
   const ck = keys.kid + '|' + rec.id;
   if (!agOpenCache.has(ck)) agOpenCache.set(ck, agOpenNow(rec, keys));
@@ -344,8 +368,8 @@ async function agSaveForm() {
   try {
     const keys = await agEnsureKeys();
     if (!keys) { agFormError(agList().length ? AG_MSG_NO_KEY : AG_MSG_ARRIVING); return; }
-    const list = agList(), now = new Date().toISOString();
-    let a = agFormCode ? list.find(x => x.code === agFormCode) : null;
+    const list = agEntries(), now = new Date().toISOString();
+    let a = agFormCode ? list.find(x => x && x.code === agFormCode && !x.deleted) : null;
     if (a) { Object.assign(a, f, { editedAt: now }); }
     else { a = Object.assign({ code: agNewCode(), createdAt: now, editedAt: now, onlineSig: '' }, f); list.push(a); }
     agSaveList(list);
@@ -386,7 +410,8 @@ async function agDelete(code) {
     try { ids = (await taAgreeListAnswers(code)).map(x => x.id); } catch (e) { showToast("⚠️ Couldn't reach the database — nothing was deleted"); return; }
     if (!window.confirm('Delete "' + a.title + '" and its ' + ids.length + (ids.length === 1 ? ' answer' : ' answers') + '? They can\'t be brought back — print any you need first.')) return;
     if (!(await taDeleteAgreementOnline(code, ids))) { showToast("⚠️ Some answers couldn't be deleted — try again"); return; }
-    agSaveList(agList().filter(x => x.code !== code));
+    // kept as { code, deleted }: sync and restore then never bring it back from an older copy
+    agSaveList(agEntries().filter(x => !(x && x.code === code)).concat([{ code, deleted: new Date().toISOString() }]));
     delete agLastRes[code];
     await agStoreForgetCode(code);
     renderAgreements();

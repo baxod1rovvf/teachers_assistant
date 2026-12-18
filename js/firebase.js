@@ -168,29 +168,33 @@ window.taPublishAgreement = async function (code, data) {
     return true;
   } catch (e) { taReportDbError(e); console.error('Putting the agreement online failed:', e); return false; }
 };
-// Takes an agreement offline: every answer id given, then the agreement itself. True only if every delete worked.
+// Takes an agreement offline: every answer id given (the ids taAgreeListAnswers listed — each already matched the code and the
+// type, whatever its shape), then the agreement itself. True only if every delete worked.
 window.taDeleteAgreementOnline = async function (code, ids) {
   if (!db || !/^[A-Z2-9]{6}$/.test(String(code || ''))) return false;
   let ok = true;
-  const all = (ids || []).filter(id => /^agr_[A-Z2-9]{6}_[a-z0-9]{12}$/.test(String(id)));
+  const all = (ids || []).filter(id => typeof id === 'string' && id && !id.includes('/'));
   for (const id of all.concat(['agree-' + code])) {
     try { await deleteDoc(doc(db, 'results', id)); } catch (e) { ok = false; taReportDbError(e); console.error('Deleting an agreement record failed:', e); }
   }
   return ok;
 };
 // The ids (and times, in ms) of the parents' answers to one agreement — only those two fields are read (REST, like listTitles).
-// Throws when the database doesn't answer, so the page can say "couldn't load".
+// Throws when the database doesn't answer, or takes over 20 s (test hook window.__agListMs), so the page can say "couldn't load".
 window.taAgreeListAnswers = async function (code) {
   const url = 'https://firestore.googleapis.com/v1/projects/' + firebaseConfig.projectId + '/databases/(default)/documents:runQuery?key=' + firebaseConfig.apiKey;
   const eq = (f, v) => ({ fieldFilter: { field: { fieldPath: f }, op: 'EQUAL', value: { stringValue: v } } });
   const body = { structuredQuery: { from: [{ collectionId: 'results' }], select: { fields: [{ fieldPath: 'sentAt' }] },
     where: { compositeFilter: { op: 'AND', filters: [eq('code', code), eq('type', 'Parent agreement')] } } } };
-  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  if (!r.ok) { if (r.status === 429) taReportDbError({ code: 'resource-exhausted' }); throw new Error('answers ' + r.status); }
-  const rows = await r.json();
-  return rows.filter(row => row && row.document).map(row => ({
-    id: row.document.name.split('/').pop(),
-    sentAt: Date.parse(((row.document.fields || {}).sentAt || {}).timestampValue || '') || 0 }));
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), window.__agListMs || 20000);
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
+    if (!r.ok) { if (r.status === 429) taReportDbError({ code: 'resource-exhausted' }); throw new Error('answers ' + r.status); }
+    const rows = await r.json();
+    return rows.filter(row => row && row.document).map(row => ({
+      id: row.document.name.split('/').pop(),
+      sentAt: Date.parse(((row.document.fields || {}).sentAt || {}).timestampValue || '') || 0 }));
+  } finally { clearTimeout(timer); }
 };
 // The answers themselves (what the parents' page saved: code, sentAt, the sealed `box`). A missing record → null; a read that
 // fails rejects the whole call. `sentAt` is a Firestore Timestamp (or, in the tests' stand-in, its ISO text) → ms.

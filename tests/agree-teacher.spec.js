@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { prepare, watchErrors, hideNotices } = require('./support/app');
+const { prepare, watchErrors, hideNotices, ADMIN_CLOUD } = require('./support/app');
 const { routeAnswerList, makeAgreement, lockAnswer } = require('./support/agree');
 const data = require('./support/data');
 
@@ -62,14 +62,17 @@ test('a new agreement: rules cleaned, key made, put online without the private k
   await prepare(context); await page.goto('/agreements.html'); await hideNotices(page);
   await page.getByRole('button', { name: '➕ New agreement' }).click();
   await page.fill('#agTitle', 'Sinf qoidalari');
-  await page.fill('#agRules', '1. Darsga kechikmaslik\n\n2) Uy vazifasini bajarish\n- Telefon <b>ishlatmaslik</b> & "jim"');
+  await page.fill('#agRules', '1. Darsga kechikmaslik\n\n2) Uy vazifasini bajarish\n- Telefon <b>ishlatmaslik</b> & "jim"\n• Kitob olib kelish\n-5 ball\n8.30 dan oldin kelish');
   await page.fill('#agPunish', "Qo'shimcha uy vazifasi\nDarsdan keyin qolish");
   await page.fill('#agContact', '+998 90 000 00 00 · @teacher_uz');
   await page.getByRole('button', { name: 'Save' }).click();
   const card = page.locator('.ag-card'); await expect(card).toHaveCount(1);
   await expect(card).toContainText('Telefon <b>ishlatmaslik</b> & "jim"');
   const st = await page.evaluate(() => ({ list: agList(), keys: agKeys() }));
-  expect(st.list[0].rules).toEqual(['Darsga kechikmaslik', 'Uy vazifasini bajarish', 'Telefon <b>ishlatmaslik</b> & "jim"']);
+  expect(st.list[0].rules).toEqual(['Darsga kechikmaslik', 'Uy vazifasini bajarish', 'Telefon <b>ishlatmaslik</b> & "jim"', 'Kitob olib kelish',
+    '-5 ball', '8.30 dan oldin kelish']);                                                       // a minus or a time is not a list marker
+  const ring = await page.evaluate(() => JSON.parse(localStorage.getItem('ta_agree_keys')));    // the key is kept in a ring
+  expect(ring.v).toBe(2); expect(ring.keys.map(k => k.kid)).toEqual([st.keys.kid]);
   const code = st.list[0].code;
   expect(code).toMatch(/^[A-Z2-9]{6}$/); expect(code).toMatch(/[A-Z]/); expect(code).toMatch(/[2-9]/);
   const rec = await page.evaluate(c => window.__fakeDocs.find(d => d.__id === 'agree-' + c), code);
@@ -117,6 +120,27 @@ test('Save says what is missing', async ({ page, context }) => {
   expect(await page.evaluate(() => agList())).toEqual([]);
 });
 
+test('Save waits for the database part to load; if it never does, the agreement stays on this device with a note', async ({ page, context }) => {
+  await prepare(context); const errors = watchErrors(page);
+  await page.goto('/agreements.html'); await hideNotices(page);
+  // the database part (a module) is still loading: it arrives 1.5 s later
+  await page.evaluate(() => { const f = window.taPublishAgreement; delete window.taPublishAgreement; setTimeout(() => { window.taPublishAgreement = f; }, 1500); });
+  await page.getByRole('button', { name: '➕ New agreement' }).click();
+  await fillForm(page);
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('#toast')).toContainText('✅ Saved and online', { timeout: 10000 });
+  const first = await page.evaluate(() => agList()[0].code);
+  expect(await page.evaluate(c => window.__fakeDocs.filter(d => d.__id === 'agree-' + c).length, first)).toBe(1);
+  // it never loads
+  await page.evaluate(() => { window.__agDbWaitMs = 500; delete window.taPublishAgreement; });
+  await page.getByRole('button', { name: '➕ New agreement' }).click();
+  await fillForm(page, { title: 'Ikkinchi' });
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('#toast')).toContainText("⚠️ Saved on this device, but couldn't put it online.", { timeout: 10000 });
+  expect(await page.evaluate(() => agList().length)).toBe(2);
+  expect(errors).toEqual([]);
+});
+
 test('a device with agreements but no key never makes a new key', async ({ page, context }) => {
   await prepare(context, { storage: { ta_agreements: JSON.stringify([SAVED]) } });
   await page.goto('/agreements.html'); await hideNotices(page);
@@ -161,7 +185,24 @@ test('Delete asks, then removes the agreement, its record and its answers', asyn
   await expect(page.locator('.ag-card')).toHaveCount(0);
   expect(await count()).toBe(0);
   expect(await page.evaluate(() => agList())).toEqual([]);
+  // what's kept says it was deleted (so an older copy from another device can't bring it back)
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('ta_agreements')));
+  expect(stored).toHaveLength(1);
+  expect(Object.keys(stored[0]).sort()).toEqual(['code', 'deleted']);
+  expect(stored[0].code).toBe('AB23CD'); expect(Date.parse(stored[0].deleted)).toBeGreaterThan(Date.now() - 60000);
   await expect(page.locator('#toast')).toContainText('🗑 Deleted');
+});
+
+test('Delete removes every listed answer, also one whose id has another shape', async ({ page, context }) => {
+  const ans = id => ({ __id: id, v: 1, code: 'AB23CD', name: '', type: 'Parent agreement', box: '{"v":1}', sentAt: new Date().toISOString() });
+  const rec = { __id: 'agree-AB23CD', v: 1, code: 'TAUSER', type: 'TA_SYNC:AGREE', title: 'AB23CD', name: '', data: '{}' };
+  await prepare(context, { storage: { ta_agreements: JSON.stringify([SAVED]) }, docs: [rec, ans('agr_AB23CD_aaaaaaaaaaaa'), ans('agrAB23CDold1')] });
+  await routeAnswerList(context, page);
+  await page.goto('/agreements.html'); await hideNotices(page);
+  page.once('dialog', d => { expect(d.message()).toContain('and its 2 answers'); d.accept(); });
+  await page.locator('.ag-card').getByRole('button', { name: '🗑 Delete' }).click();
+  await expect(page.locator('#toast')).toContainText('🗑 Deleted');
+  expect(await page.evaluate(() => window.__fakeDocs.filter(d => /AB23CD/.test(d.__id)).map(d => d.__id))).toEqual([]);
 });
 
 // ---- Task 5: answers and the printable sheet ----
@@ -265,6 +306,17 @@ test('no internet → the answers kept on this device still show, with a note', 
   await expect(page.locator('.ag-card')).toContainText("📶 Couldn't check for new answers — showing the ones on this device.");
 });
 
+test('a list request that never answers → after a while the answers kept on this device show, with the note', async ({ page, context }) => {
+  await openWithAnswers(page, context, async (keys, lock) => [rec(agId('a'), await lock(plain({ parent: 'Parent One' })), H)]);
+  await expect(page.locator('.ag-card .ag-answer')).toHaveCount(1);
+  await context.route(/documents:runQuery/, () => {});                                           // the request never answers
+  await context.addInitScript(() => { window.__agListMs = 500; });
+  await page.reload();
+  await expect(page.locator('.ag-card')).toContainText("📶 Couldn't check for new answers — showing the ones on this device.", { timeout: 5000 });
+  await expect(page.locator('.ag-card .ag-answer')).toHaveCount(1);
+  await expect(page.locator('.ag-card')).toContainText('Parent One');
+});
+
 test("parents' answers never mix with exercise results", async ({ page, context }) => {
   const results = data.results(Date.now());
   const answer = { __id: agId('a'), v: 1, code: 'AB23CD', name: '', type: 'Parent agreement', box: '{"v":1}', sentAt: new Date().toISOString() };
@@ -328,4 +380,143 @@ test('the key is imported once and a redraw never decrypts an answer twice', asy
   });
   await expect(page.locator('.ag-answer')).toHaveCount(2);
   expect(await page.evaluate(() => [window.__imports, window.__unlocks])).toEqual([0, 0]);
+});
+
+// ---- The key ring and the agreements list are never lost (Settings → Restore, sync) ----
+const AT_A = '2026-12-01T10:00:00.000Z', AT_B = '2026-12-10T10:00:00.000Z';
+// two key pairs, A made first (on a blank page that has agree-lock.js)
+async function twoKeys(page) {
+  const { keys } = await makeAgreement(page);
+  const kb = await page.evaluate(() => agMakeKeys());
+  return { ka: Object.assign(keys, { at: AT_A }), kb: Object.assign(kb, { at: AT_B }) };
+}
+const ringOf = page => page.evaluate(() => JSON.parse(localStorage.getItem('ta_agree_keys') || 'null'));
+const kidsOf = r => (r && r.keys ? r.keys : r ? [r] : []).map(k => k.kid).sort();
+// a backup file as Settings → Backup makes it (no results), restored from Settings; the page reloads after
+async function restoreBackup(page, fileData) {
+  const file = test.info().outputPath('backup.json');
+  fs.writeFileSync(file, JSON.stringify({ app: 'teachers-assistant', kind: 'backup', version: 1, login: 'TOXIRJON', createdAt: '2026-11-30T09:00:00.000Z', data: fileData }));
+  await page.setInputFiles('#settingsBackupSection input[type=file]', file);
+  const reloaded = page.waitForEvent('load', { timeout: 20000 });
+  await page.locator('.ta-modal').last().locator('[data-act="ok"]').click();
+  await reloaded;
+}
+
+test('an answer locked with another key of the ring opens; new agreements use the current key (the earliest)', async ({ page, context }) => {
+  const errors = watchErrors(page);
+  const { ka, kb } = await twoKeys(page);
+  const docs = [rec(agId('a'), await lockAnswer(page, ka, plain({ parent: 'Parent A' })), 2 * H),
+    rec(agId('b'), await lockAnswer(page, kb, plain({ parent: 'Parent B', child: 'Child B' })), H)];
+  await prepare(context, { docs, storage: { ta_agreements: JSON.stringify([SAVED]), ta_agree_keys: JSON.stringify({ v: 2, keys: [kb, ka] }) } });
+  await routeAnswerList(context, page);
+  await page.goto('/agreements.html'); await hideNotices(page);
+  await expect(page.locator('.ag-card .ag-answer')).toHaveCount(2);
+  await expect(page.locator('.ag-answer.ag-locked')).toHaveCount(0);
+  await expect(page.locator('.ag-card')).toContainText('Parent A'); await expect(page.locator('.ag-card')).toContainText('Parent B');
+  expect(await page.evaluate(() => agKeys().kid)).toBe(ka.kid);
+  await page.getByRole('button', { name: '➕ New agreement' }).click();
+  await fillForm(page, { title: 'Yangi' });
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('#toast')).toContainText('✅ Saved and online');
+  const code = await page.evaluate(() => agList().find(a => a.title === 'Yangi').code);
+  const online = await page.evaluate(c => JSON.parse(window.__fakeDocs.find(d => d.__id === 'agree-' + c).data), code);
+  expect(online.kid).toBe(ka.kid); expect(online.key.n).toBe(ka.pub.n);
+  expect(kidsOf(await ringOf(page))).toEqual([ka.kid, kb.kid].sort());                          // no key made, none lost
+  expect(errors).toEqual([]);
+});
+
+test('restoring a backup made before the first agreement keeps the key and the agreements (other items restore as before)', async ({ page, context }) => {
+  const { ka } = await twoKeys(page);
+  await prepare(context, { storage: { ta_agree_keys: JSON.stringify(ka), ta_agreements: JSON.stringify([SAVED]),
+    ta_skills_links: JSON.stringify({ 'g1|reading|e1': { code: '111111', sentAt: 1 } }) } });
+  await page.goto('/settings.html'); await hideNotices(page);
+  await restoreBackup(page, { ta_points_roster: JSON.stringify(data.roster.slice(0, 2)) });
+  const got = await page.evaluate(() => ({ keys: localStorage.getItem('ta_agree_keys'), list: localStorage.getItem('ta_agreements'),
+    links: localStorage.getItem('ta_skills_links'), roster: JSON.parse(localStorage.getItem('ta_points_roster')).length }));
+  expect(kidsOf(JSON.parse(got.keys))).toEqual([ka.kid]);
+  expect(JSON.parse(got.list).map(a => a.code)).toEqual(['AB23CD']);
+  expect(got.links).toBeNull();                                                                  // an item the file doesn't hold is removed, as before
+  expect(got.roster).toBe(2);
+});
+
+test('restoring a backup with another key keeps both keys, and answers locked with either still open', async ({ page, context }) => {
+  const { ka, kb } = await twoKeys(page);
+  const docs = [rec(agId('a'), await lockAnswer(page, ka, plain({ parent: 'Parent A' })), 2 * H),
+    rec(agId('b'), await lockAnswer(page, kb, plain({ parent: 'Parent B', child: 'Child B' })), H)];
+  const OTHER = { code: 'CD45EF', title: 'Boshqa qoidalar', rules: ['r'], punish: ['p'], contact: 'c', createdAt: '2026-11-01T10:00:00.000Z' };
+  await prepare(context, { docs, storage: { ta_agree_keys: JSON.stringify(ka), ta_agreements: JSON.stringify([SAVED]) } });
+  await routeAnswerList(context, page);
+  await page.goto('/settings.html'); await hideNotices(page);
+  await restoreBackup(page, { ta_agree_keys: JSON.stringify(kb), ta_agreements: JSON.stringify([OTHER]) });
+  expect(kidsOf(await ringOf(page))).toEqual([ka.kid, kb.kid].sort());
+  await page.goto('/agreements.html'); await hideNotices(page);
+  await expect(page.locator('.ag-card')).toHaveCount(2);
+  const card = page.locator('.ag-card[data-code="AB23CD"]');
+  await expect(card.locator('.ag-answer')).toHaveCount(2);
+  await expect(card.locator('.ag-answer.ag-locked')).toHaveCount(0);
+  await expect(card).toContainText('Parent A'); await expect(card).toContainText('Parent B');
+  expect(await page.evaluate(() => agKeys().kid)).toBe(ka.kid);
+});
+
+const SK = Buffer.alloc(32, 7).toString('base64');   // a sync key (made from the password at sign-in), as in sync-light.spec.js
+// the sync records' names, as the real database answers a "select title" query; other queries go on to the next route
+async function routeSyncTitles(context, page) {
+  await context.route(/documents:runQuery/, async route => {
+    let body = {};
+    try { body = JSON.parse(route.request().postData() || '{}'); } catch (e) { /* not ours */ }
+    const field = ((((body.structuredQuery || {}).select || {}).fields || [])[0] || {}).fieldPath;
+    if (field !== 'title') { await route.fallback(); return; }
+    const docs = await page.evaluate(() => window.__fakeDocs.filter(d => d.code === 'TAUSER' && d.type === 'TA_SYNC:TOXIRJON').map(d => ({ id: d.__id, title: d.title })));
+    route.fulfill({ contentType: 'application/json', body: JSON.stringify(docs.map(d => ({ document: { name: 'projects/p/databases/(default)/documents/results/' + d.id, fields: { title: { stringValue: d.title } } } }))) });
+  });
+}
+
+test('sync never loses a key or an agreement: both keys on both devices, the earliest stays current, a deletion stays deleted', async ({ page, context, browser }) => {
+  test.setTimeout(120000);
+  const { ka, kb } = await twoKeys(page);
+  const ag = (code, title, over) => Object.assign({ code, title, rules: ['r'], punish: ['p'], contact: 'c' }, over);
+  const X = ag('XX23XX', 'Eski qoidalar', { createdAt: '2026-12-01T10:00:00.000Z', editedAt: '2026-12-05T10:00:00.000Z' });
+  const Y = ag('YY34YY', 'Birinchi qurilma', { createdAt: '2026-12-02T10:00:00.000Z' });
+  const Z = ag('ZZ45ZZ', 'Ikkinchi qurilma', { createdAt: '2026-12-12T10:00:00.000Z' });
+  const device = async (ctx, pg, storage, cloud) => {
+    await prepare(ctx, { session: { login: 'TOXIRJON', ce: ADMIN_CLOUD.email, sk: SK }, storage });
+    // after a merge the app reloads once to show what came; here the test looks at the page instead
+    await ctx.addInitScript(() => sessionStorage.setItem('ta_sync_reloaded_at', String(Date.now())));
+    if (cloud) await ctx.addInitScript(docs => { window.__FIXTURE = (window.__FIXTURE || []).concat(docs); }, cloud);
+    await routeSyncTitles(ctx, pg); await routeAnswerList(ctx, pg);
+  };
+  const cloudOf = pg => pg.evaluate(() => window.__fakeDocs.filter(d => d.code === 'TAUSER'));
+  const verOf = (docs, k) => (docs.find(d => d.type === 'TA_SYNC:TOXIRJON' && String(d.title).startsWith(k + '␟')) || {}).title;
+  const state = pg => pg.evaluate(() => ({ kids: agRing().map(k => k.kid).sort(), current: (agKeys() || {}).kid,
+    codes: agList().map(a => a.code).sort(), deleted: agEntries().filter(a => a.deleted).map(a => a.code) }));
+  const both = [ka.kid, kb.kid].sort();
+  const want = { kids: both, current: ka.kid, codes: ['YY34YY', 'ZZ45ZZ'], deleted: ['XX23XX'] };
+
+  // device 1: key A (in the first, single-key shape), agreements X and Y → up to the cloud
+  await device(context, page, { ta_agree_keys: JSON.stringify(ka), ta_agreements: JSON.stringify([X, Y]) });
+  await page.goto('/agreements.html');
+  await expect.poll(async () => { const c = await cloudOf(page); return !!(verOf(c, 'ta_agree_keys') && verOf(c, 'ta_agreements')); }, { timeout: 20000 }).toBe(true);
+  const cloud1 = await cloudOf(page);
+
+  // device 2, changed later: key B (made there before sync came), X deleted (after device 1 edited it), Z new
+  const context2 = await browser.newContext(); const page2 = await context2.newPage();
+  const now = Date.now();
+  await device(context2, page2, { ta_agree_keys: JSON.stringify({ v: 2, keys: [kb] }),
+    ta_agreements: JSON.stringify([{ code: 'XX23XX', deleted: '2026-12-11T10:00:00.000Z' }, Z]),
+    ta_sync_meta: JSON.stringify({ ta_agree_keys: now, ta_agreements: now }) }, cloud1);
+  await page2.goto('/agreements.html');
+  await expect.poll(() => state(page2), { timeout: 20000 }).toEqual(want);
+  // …and what was joined goes up
+  await expect.poll(async () => { const c = await cloudOf(page2);
+    return verOf(c, 'ta_agree_keys') !== verOf(cloud1, 'ta_agree_keys') && verOf(c, 'ta_agreements') !== verOf(cloud1, 'ta_agreements'); }, { timeout: 20000 }).toBe(true);
+  const cloud2 = await cloudOf(page2);
+  await context2.close();
+
+  // device 1 again — its list was changed after the cloud's copy, so its list wins; still X stays deleted and Z comes
+  await page.evaluate(() => { const m = JSON.parse(taRaw.get('ta_sync_meta') || '{}'); m.ta_agreements = Date.now() + 3600000; taRaw.set('ta_sync_meta', JSON.stringify(m)); });
+  await context.addInitScript(docs => { window.__FIXTURE = (window.__FIXTURE || []).concat(docs); }, cloud2);
+  await page.reload();
+  await expect.poll(() => state(page), { timeout: 20000 }).toEqual(want);
+  await expect(page.locator('#agCards .ag-card')).toHaveCount(2);
+  await expect(page.locator('#agCards')).not.toContainText('Eski qoidalar');
 });

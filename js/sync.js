@@ -13,6 +13,51 @@
    Data from before sync existed has no change time; when both sides only have
    such old data, the fuller copy wins, so an empty new device never wipes
    real data. Loaded right after accounts.js on every page. */
+
+/* ---------- Parents' agreement: two items that never shrink (2026-12-18) ----------
+   `ta_agree_keys` is a key ring { v: 2, keys: [{ kid, pub, priv, at }, …] } (the first shape, one key { kid, pub, priv, at },
+   is read as a ring of one): a lost private key leaves every answer locked with it unopenable. `ta_agreements` keeps a deleted
+   agreement as { code, deleted }, so an older copy can't bring it back. Sync (merge, below) and Settings → Restore join both
+   sides instead of letting one replace the other. js/pages/agreements.js reads the ring with taAgreeRing too. */
+// The valid keys, one per kid, the current one first: the earliest `at` (equal times: the smaller kid) — the same on every device.
+function taAgreeRing(text) {
+  var v = null;
+  try { v = typeof text === 'string' ? JSON.parse(text) : text; } catch (e) { v = null; }
+  var list = v && typeof v === 'object' ? (Array.isArray(v.keys) ? v.keys : [v]) : [];
+  var seen = {}, out = [];
+  list.forEach(function (k) {
+    if (!k || typeof k !== 'object' || typeof k.kid !== 'string' || !k.kid || seen[k.kid] ||
+      !k.pub || typeof k.pub !== 'object' || !k.priv || typeof k.priv !== 'object') return;
+    seen[k.kid] = true;
+    out.push({ kid: k.kid, pub: k.pub, priv: k.priv, at: k.at });
+  });
+  var t = function (k) { var x = typeof k.at === 'number' ? k.at : Date.parse(k.at); return isFinite(x) ? x : Infinity; };
+  return out.sort(function (a, b) { return (t(a) - t(b)) || (a.kid < b.kid ? -1 : a.kid > b.kid ? 1 : 0); });
+}
+// Both sides' keys. The winner's text comes back unchanged when the loser adds no key.
+function taAgreeJoinKeys(winner, loser) {
+  var w = taAgreeRing(winner), have = {};
+  w.forEach(function (k) { have[k.kid] = true; });
+  var extra = taAgreeRing(loser).filter(function (k) { return !have[k.kid]; });
+  if (!extra.length) return winner;
+  return JSON.stringify({ v: 2, keys: taAgreeRing({ v: 2, keys: w.concat(extra) }) });
+}
+// Both sides' agreements, by code: per code the entry with the newer (deleted || editedAt || createdAt); entries without a
+// code are dropped. The winner's text comes back unchanged when nothing changes.
+function taAgreeJoinList(winner, loser) {
+  var parse = function (s) { try { var v = JSON.parse(s || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  var t = function (a) { return Date.parse(a.deleted || a.editedAt || a.createdAt) || 0; };
+  var w = parse(winner), byCode = {}, order = [];
+  var add = function (a) {
+    if (!a || typeof a !== 'object' || typeof a.code !== 'string' || !a.code) return;
+    var cur = byCode[a.code];
+    if (!cur) { byCode[a.code] = a; order.push(a.code); } else if (t(a) > t(cur)) byCode[a.code] = a;
+  };
+  w.forEach(add); parse(loser).forEach(add);
+  var out = order.map(function (c) { return byCode[c]; });
+  return JSON.stringify(out) === JSON.stringify(w) ? winner : JSON.stringify(out);
+}
+
 (function () {
   var SYNC_KEYS = ['ta_student_groups', 'ta_points_roster', 'ta_weekly_schedule', 'ta_recent_exercises',
     'ta_exercise_html_cache', 'ta_results', 'ta_code_resets', 'ta_active_code', 'ta_points_code',
@@ -337,8 +382,8 @@
   /* My Exercises is a list where each entry has its own id and creation date. When one
      device's list wins, entries only the losing side has that were made after this device
      last synced are added back: the other side never saw them, so none was deleted there. */
-  function keepNewEntries(k, winner, loser, sinceTs) {
-    if (k !== 'ta_recent_exercises' || !loser) return winner;
+  function keepNewEntries(winner, loser, sinceTs) {
+    if (!loser) return winner;
     var w, l;
     try { w = JSON.parse(winner || '[]'); l = JSON.parse(loser); } catch (e) { return winner; }
     if (!Array.isArray(w) || !Array.isArray(l)) return winner;
@@ -348,6 +393,14 @@
     if (!extra.length) return winner;
     var all = extra.concat(w).sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
     return JSON.stringify(all.slice(0, 200));
+  }
+  /* The items joined, not replaced, whichever side wins: My Exercises (above), and the parents' agreement key ring and
+     agreements list (top of this file). Every other item: the winner as it is. */
+  function joinSides(k, winner, loser, sinceTs) {
+    if (k === 'ta_recent_exercises') return keepNewEntries(winner, loser, sinceTs);
+    if (k === 'ta_agree_keys') return taAgreeJoinKeys(winner, loser);
+    if (k === 'ta_agreements') return taAgreeJoinList(winner, loser);
+    return winner;
   }
 
   async function merge(docs, first) {
@@ -372,14 +425,15 @@
       var takeCloud = c.ts > localTs ||
         (c.ts === localTs && (local === null || (value !== null && (cv.length > lv.length || (cv.length === lv.length && cv > lv)))));
       // Exercises made after this device last synced were never seen by the other side, so
-      // they can't have been deleted there: whichever list wins, they're kept.
+      // they can't have been deleted there: whichever list wins, they're kept. The agreement keys and
+      // agreements are joined too. A join that differs from the cloud's copy goes up.
       var since = seenTs[k] || localTs;
       if (takeCloud) {
-        var kept = keepNewEntries(k, value, local, since);
+        var kept = joinSides(k, value, local, since);
         setLocal(k, kept); changed = true;
         if (kept !== value) { meta[k] = Date.now(); dirty[k] = true; } else meta[k] = c.ts;
       } else {
-        var joined = keepNewEntries(k, local, value, since);
+        var joined = joinSides(k, local, value, since);
         if (joined !== local) { setLocal(k, joined); meta[k] = Date.now(); changed = true; }
         dirty[k] = true;
       }
