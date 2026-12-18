@@ -232,7 +232,7 @@ test("a forged answer can't run anything on the teacher's page", async ({ page, 
 });
 
 test('the sheet shows what the parent agreed to, in their letters, and Print opens the print dialog', async ({ page, context }) => {
-  await context.addInitScript(() => { window.print = () => { window.__printed = document.body.classList.contains('ag-printing'); }; });
+  await context.addInitScript(() => { window.print = () => { window.__printed = true; }; });
   await openWithAnswers(page, context, async (keys, lock) => [rec(agId('a'), await lock(plain({ lang: 'cyr' })), 1 * H)]);
   await page.evaluate(() => { const l = agList(); l[0].rules = ['Boshqa qoida']; agSaveList(l); });
   await page.locator('.ag-answer').click();
@@ -244,7 +244,6 @@ test('the sheet shows what the parent agreed to, in their letters, and Print ope
   await expect(sheet).toHaveAttribute('translate', 'no');
   await sheet.getByRole('button', { name: '🖨 Print' }).click();
   expect(await page.evaluate(() => window.__printed)).toBe(true);
-  expect(await page.evaluate(() => document.body.classList.contains('ag-printing'))).toBe(false);
   await sheet.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(sheet).toBeHidden();
   // opened by keyboard; the date is dd.mm.yyyy HH:MM
@@ -309,12 +308,24 @@ test('a redraw while answers load never loads twice and draws only into the new 
   await expect(page.locator('.ag-card')).toHaveCount(1);
 });
 
-test('print layout: only the sheet shows', async ({ page, context }) => {
+test('print layout: with the sheet open only it shows, however printing starts (no Print press needed)', async ({ page, context }) => {
   await openWithAnswers(page, context, async (keys, lock) => [rec(agId('a'), await lock(plain()), H)]);
   await page.locator('.ag-answer').click();
-  await page.evaluate(() => document.body.classList.add('ag-printing'));
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('#agSheet')).toBeVisible();
   await expect(page.locator('#agWrap')).toBeHidden();
   await expect(page.locator('#agSheet .ag-sheet-bar')).toBeHidden();
+});
+
+test('the key is imported once and a redraw never decrypts an answer twice', async ({ page, context }) => {
+  await openWithAnswers(page, context, async (keys, lock) => [rec(agId('a'), await lock(plain()), H), rec(agId('b'), await lock(plain({ child: 'Child Two' })), H)]);
+  await expect(page.locator('.ag-answer')).toHaveCount(2);
+  await page.evaluate(() => {
+    window.__imports = 0; const o = crypto.subtle.importKey.bind(crypto.subtle);
+    crypto.subtle.importKey = (...a) => { if (a[0] === 'jwk') window.__imports++; return o(...a); };
+    window.__unlocks = 0; const u = window.agUnlock; window.agUnlock = (...a) => { window.__unlocks++; return u(...a); };
+    renderAgreements(); renderAgreements();
+  });
+  await expect(page.locator('.ag-answer')).toHaveCount(2);
+  expect(await page.evaluate(() => [window.__imports, window.__unlocks])).toEqual([0, 0]);
 });

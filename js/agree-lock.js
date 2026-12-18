@@ -39,6 +39,18 @@ async function agLock(pub, kid, obj) {
   return JSON.stringify({ v: 1, kid, k: agToB64(k), iv: agToB64(iv), ct: agToB64(ct) });
 }
 
+// The imported private keys, one per key pair, kept for the life of the page (importing is the slow part of opening many answers).
+const agPrivCache = new Map();
+function agPrivKey(keys) {
+  const ck = keys.kid + '|' + (keys.priv && keys.priv.d);
+  if (!agPrivCache.has(ck)) {
+    const p = crypto.subtle.importKey('jwk', keys.priv, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
+    p.catch(() => agPrivCache.delete(ck));
+    agPrivCache.set(ck, p);
+  }
+  return agPrivCache.get(ck);
+}
+
 // keys = { kid, priv }. Rejects Error('other-key') for a box made for another key, Error('broken') for anything else wrong.
 async function agUnlock(keys, box) {
   let b;
@@ -46,7 +58,7 @@ async function agUnlock(keys, box) {
   if (!b || typeof b !== 'object') throw new Error('broken');
   if (b.kid !== keys.kid) throw new Error('other-key');
   try {
-    const rsa = await crypto.subtle.importKey('jwk', keys.priv, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
+    const rsa = await agPrivKey(keys);
     const raw = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, rsa, agFromB64(b.k));
     const aes = await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['decrypt']);
     const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: agFromB64(b.iv) }, aes, agFromB64(b.ct));

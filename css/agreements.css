@@ -42,11 +42,11 @@
 #agSheet .ag-sheet-photo { width: 200px; max-width: 100%; border-radius: 8px; display: block; }
 
 @media print {
-  body.ag-printing > *:not(#agSheet) { display: none !important; }
-  html:has(body.ag-printing), body.ag-printing { background: #fff !important; }
-  body.ag-printing::before, body.ag-printing::after { display: none !important; }
-  body.ag-printing #agSheet { position: static; overflow: visible; background: none; padding: 0 !important; }
-  body.ag-printing #agSheet .ag-sheet-bar { display: none; }
-  body.ag-printing #agSheet .ag-sheet-page { max-width: none; border-radius: 0; padding: 0; }
-  body.ag-printing #agSheet .ag-sheet-sign, body.ag-printing #agSheet .ag-sheet-photo { break-inside: avoid; }
+  body:has(#agSheet:not([hidden])) > *:not(#agSheet) { display: none !important; }
+  html:has(#agSheet:not([hidden])), body:has(#agSheet:not([hidden])) { background: #fff !important; }
+  body:has(#agSheet:not([hidden]))::before, body:has(#agSheet:not([hidden]))::after { display: none !important; }
+  body:has(#agSheet:not([hidden])) #agSheet { position: static; overflow: visible; background: none; padding: 0 !important; }
+  body:has(#agSheet:not([hidden])) #agSheet .ag-sheet-bar { display: none; }
+  body:has(#agSheet:not([hidden])) #agSheet .ag-sheet-page { max-width: none; border-radius: 0; padding: 0; }
+  body:has(#agSheet:not([hidden])) #agSheet .ag-sheet-sign, body:has(#agSheet:not([hidden])) #agSheet .ag-sheet-photo { break-inside: avoid; }
 }

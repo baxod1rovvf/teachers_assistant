@@ -111,7 +111,7 @@ const AG_FRESH_MS = 30000;      // a redraw within this time reuses what was jus
 const agLastRes = {};           // code → { at, res }
 const agLoading = {};           // code → the load that is running
 const agShown = new Map();      // id → the opened answer drawn on the page (the sheet reads from here)
-const agOpenCache = new Map();  // `kid|id` → opened answer
+const agOpenCache = new Map();  // `kid|id` → the (running or finished) opening of that answer
 
 /* the kept answers: IndexedDB `ta_agree_answers<account>`, store `answers`, key = record id (like taBigDb in common.js) */
 function agStoreDb() {
@@ -184,12 +184,17 @@ function agLoadOnce(code) {
 /* what comes out of a box can be forged (anyone can lock an answer with the public key): only strings, cut to their limits */
 function agCut(v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; }
 function agStrings(a) { return Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, 30).map(x => x.slice(0, 300)) : []; }
-async function agOpenAnswer(rec) {
-  const base = { id: rec.id, code: rec.code, sentAt: rec.sentAt || 0 };
+/* one decrypt per answer and key, even when a redraw asks again while it is running */
+function agOpenAnswer(rec) {
   const keys = agKeys();
-  if (!keys) return Object.assign(base, { locked: 'other-key' });
+  if (!keys) return agOpenNow(rec, null);
   const ck = keys.kid + '|' + rec.id;
-  if (agOpenCache.has(ck)) return agOpenCache.get(ck);
+  if (!agOpenCache.has(ck)) agOpenCache.set(ck, agOpenNow(rec, keys));
+  return agOpenCache.get(ck);
+}
+async function agOpenNow(rec, keys) {
+  const base = { id: rec.id, code: rec.code, sentAt: rec.sentAt || 0 };
+  if (!keys) return Object.assign(base, { locked: 'other-key' });
   let o;
   try { o = await agUnlock(keys, rec.box); } catch (e) { return Object.assign(base, { locked: e && e.message === 'other-key' ? 'other-key' : 'broken' }); }
   if (!o || typeof o !== 'object') return Object.assign(base, { locked: 'broken' });
@@ -198,7 +203,6 @@ async function agOpenAnswer(rec) {
     parent: agCut(o.parent, 80), phone: agCut(o.phone, 20), child: agCut(o.child, 80), at: agCut(o.at, 40), lang: o.lang === 'cyr' ? 'cyr' : 'lat',
     saw: { title: agCut(saw.title, 120), rules: agStrings(saw.rules), punish: agStrings(saw.punish) },
     sign: agSafePath(o.sign), photo: agSafePhoto(o.photo) });
-  agOpenCache.set(ck, ans);
   return ans;
 }
 function agTime(a) { return a.sentAt || Date.parse(a.at) || 0; }
@@ -282,16 +286,10 @@ function agShowSheet(id) {
 function agCloseSheet() {
   const el = document.getElementById('agSheet');
   if (el) { el.hidden = true; el.innerHTML = ''; }
-  document.body.classList.remove('ag-printing');
   if (agSheetFrom && agSheetFrom.isConnected) agSheetFrom.focus();
   agSheetFrom = null;
 }
-function agPrint() {
-  const done = () => { document.body.classList.remove('ag-printing'); window.removeEventListener('afterprint', done); };
-  document.body.classList.add('ag-printing');
-  window.addEventListener('afterprint', done);
-  try { window.print(); } finally { done(); }
-}
+function agPrint() { window.print(); }   // the print rules (css/agreements.css) follow the open sheet, however printing starts
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const s = document.getElementById('agSheet'); if (s && !s.hidden) agCloseSheet(); } });
 /* rows open the sheet by click and by keyboard (the ids come from the database, so they never go into an inline handler) */
 function agRowOpen(e) {
