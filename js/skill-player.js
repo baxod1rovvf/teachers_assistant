@@ -352,7 +352,7 @@ function startGrammar(level, extra) {
 function headerHtml(level) {
   const info = SKILL_INFO[SK.skill];
   return `<header class="sk-head">
-    <span class="sk-brand">🧶 loom</span>
+    <span class="sk-brand">loom</span>
     <span class="sk-chip sk-chip-skill">${info.emoji} ${info.name}</span>
     <span class="sk-chip">${esc(level.emoji)} ${level.unit || 'Step'} ${level.no} · ${esc(level.theme)}</span>
     ${SK.preview ? '<span class="sk-chip sk-preview" title="Nothing is sent from a preview">👀 Preview</span>' : ''}
@@ -391,6 +391,7 @@ let startArgs = null;   // the start card's step + content, for "Not you?"
 /* "Not you?" on "already done" (2026-11-14): the phone remembers the last student's name + ID, so on a shared phone the next
    student could start as the first one. Forgets them and shows an empty start card. */
 function skNotMe() {
+  skClassCloth('');
   try { localStorage.removeItem(NAME_KEY); } catch (e) { /* private window */ }
   SK.name = ''; SK.studentId = '';
   if (startArgs) showStart(startArgs[0], startArgs[1]);
@@ -435,9 +436,15 @@ function showStart(level, content) {
     showConfirm(level, content, who, id);
   });
 }
+/* the band on top turns into the student's own group's cloth — the same one the teacher sees beside the group (js/cloth.js) */
+function skClassCloth(group) {
+  const el = document.getElementById('skCloth');
+  if (el) el.setAttribute('data-cloth', group || 'loom school');
+}
 /* "Bu sizmi?" (teacher, 2026-11-15, the teacher's Uzbek words): the name on the teacher's list, the ID and the group. Ha → the
    usual checks, then the exercise; Yo'q → an empty ID box (the remembered ID is forgotten — skNotMe). */
 function showConfirm(level, content, who, id) {
+  skClassCloth(who.group);
   root().innerHTML = `${headerHtml(level)}<section class="sk-card sk-center sk-confirm">
     <div class="sk-big-emoji" aria-hidden="true">👤</div>
     <p class="sk-confirm-t">Bu sizmi:</p>

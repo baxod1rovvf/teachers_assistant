@@ -187,7 +187,7 @@ const signPath = () => state.strokes.map(s => s.map((p, i) => (i ? 'L' : 'M') + 
 
 /* ---------- drawing ---------- */
 const DRAW = {
-  loading: () => center('🧶', T('Yuklanmoqda…')),
+  loading: () => center('⏳', T('Yuklanmoqda…')),
   gone: () => banner() + center('🔗', T('Bu havola endi ishlamaydi.')),
   offline: () => center('', T("📶 Internet yo'q. Qayta urinib ko'ring."), button('reload', 'sk-btn-main', T('Qayta urinish'))),
   details: drawDetails,

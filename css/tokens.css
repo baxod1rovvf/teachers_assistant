@@ -1,0 +1,67 @@
+/* Hallmark · macrostructure: app screens (top bar + working pages) · genre: editorial · theme: custom "The cloth" · signature: the ikat cloth woven from a name, and "Who has done what" · posture: full palette, saffron bar, wine buttons */
+/* ================= LOOM — COLOURS, TYPE, SPACES (2026-12-26) =================
+   The one place where a colour, a typeface or a corner is written down. Everything else uses these names.
+   The look: atlas, the Uzbek ikat silk. A saffron bar, wine buttons, plum-black words on a cool paper; the only
+   pictures are the cloths js/cloth.js weaves out of a group's or a teacher's name.
+   Typefaces (OFL, kept in fonts/): Piazzolla for page titles and big numbers, Golos Text for everything else.
+   'Loom Icons' (made by tools/make-icon-font.py) draws every emoji of the interface as a line icon, in the colour of the words. */
+@font-face { font-family: 'Piazzolla'; src: url(../fonts/piazzolla-latin.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Piazzolla'; src: url(../fonts/piazzolla-latin-ext.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Piazzolla'; src: url(../fonts/piazzolla-cyrillic.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Golos Text'; src: url(../fonts/golos-text-latin.woff2) format('woff2'); font-weight: 400 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Golos Text'; src: url(../fonts/golos-text-latin-ext.woff2) format('woff2'); font-weight: 400 900; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Golos Text'; src: url(../fonts/golos-text-cyrillic.woff2) format('woff2'); font-weight: 400 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Loom Icons'; src: url(../fonts/loom-icons.woff2) format('woff2'); font-weight: 400 900; font-display: block; unicode-range: U+21A9,U+21AA,U+21B6,U+21BB,U+231B,U+23CE,U+23ED,U+23F0,U+23F1,U+23F3,U+23F8,U+23F9,U+25B6,U+2600,U+2601,U+2605,U+2695,U+2696,U+2699,U+26A0,U+26A1,U+26AA,U+26BD,U+2702,U+2705,U+2709,U+270B,U+270D,U+270E,U+270F,U+2713,U+2714,U+2715,U+2716,U+2717,U+2728,U+274C,U+2753,U+2764,U+2795,U+27A1,U+2B05,U+2B06,U+2B07,U+2B0C,U+2B50,U+FE0F,U+1F0CF,U+1F195,U+1F300,U+1F308,U+1F30D,U+1F310,U+1F319,U+1F31F,U+1F331,U+1F334,U+1F340,U+1F37D,U+1F381,U+1F389,U+1F392,U+1F393,U+1F399,U+1F3A4,U+1F3A7,U+1F3A8,U+1F3AC,U+1F3AE,U+1F3AF,U+1F3B2,U+1F3B4,U+1F3B5,U+1F3C1,U+1F3C3,U+1F3C5,U+1F3C6,U+1F3CE,U+1F3D6,U+1F3D9,U+1F3E0,U+1F3EB,U+1F3F7,U+1F422,U+1F43E,U+1F440,U+1F441,U+1F449,U+1F44B,U+1F44F,U+1F455,U+1F464,U+1F465,U+1F467,U+1F468,U+1F469,U+1F480,U+1F4A1,U+1F4AA,U+1F4AC,U+1F4BC,U+1F4BE,U+1F4C1,U+1F4C4,U+1F4C5,U+1F4C6,U+1F4C8,U+1F4CA,U+1F4CB,U+1F4CC,U+1F4CE,U+1F4D6,U+1F4D7,U+1F4D8,U+1F4DA,U+1F4DC,U+1F4DD,U+1F4E1,U+1F4E4,U+1F4E5,U+1F4E7,U+1F4E8,U+1F4EE,U+1F4F1,U+1F4F2,U+1F4F6,U+1F4F7,U+1F4F8,U+1F500,U+1F501,U+1F504,U+1F507,U+1F508,U+1F50A,U+1F50B,U+1F50C,U+1F50D,U+1F50E,U+1F510,U+1F511,U+1F512,U+1F513,U+1F514,U+1F517,U+1F522,U+1F524,U+1F525,U+1F534,U+1F550,U+1F58A,U+1F5A5,U+1F5A8,U+1F5BC,U+1F5C2,U+1F5C4,U+1F5D1,U+1F5D3,U+1F5E3,U+1F5FA,U+1F634,U+1F642,U+1F680,U+1F686,U+1F697,U+1F6A7,U+1F6A9,U+1F6AA,U+1F6AB,U+1F6CD,U+1F6E0,U+1F7E1,U+1F7E2,U+1F916,U+1F91D,U+1F947,U+1F948,U+1F949,U+1F96B,U+1F9D1,U+1F9D2,U+1F9E9,U+1F9EA,U+1F9ED,U+1F9F1,U+1F9F6,U+1F9F9,U+1F9FA,U+1F9FC,U+1F9FE,U+1FA7A,U+1FA99,U+1FAAA,U+1FAE7,U+200D; }
+
+:root {
+  /* paper and ink */
+  --paper: #F3F6F3; --paper-2: #E6EBE5; --paper-3: #D6DDD4; --sheet: #FBFDFB;
+  --ink: #2B1423; --ink-2: #4F3B48; --muted: #675460; --rule: #D7CED3; --rule-2: #B4A6AF; --edge: #8B7884;
+  /* silk dyes */
+  --saffron: #FBBB28; --saffron-2: #ECAA0B; --saffron-soft: #FCEABE;
+  --wine: #761542; --wine-2: #942052; --wine-soft: #F7E6EB; --on-wine: #FBF4F6;
+  --emerald: #006948; --emerald-soft: #D2F1DF;
+  --amber: #8A5600; --amber-soft: #FCEABE;
+  --madder: #BA1F1C; --madder-soft: #FFE4E1;
+  --indigo: #224A8D; --indigo-soft: #E0ECFC;
+  --rose: #B52B62; --teal: #0E5F66; --clay: #96400F; --plum: #5B2A6E;
+  --veil: rgba(43, 20, 35, 0.5);
+  /* type */
+  --font-text: 'Loom Icons', 'Golos Text', 'Segoe UI', system-ui, sans-serif;
+  --font-title: 'Loom Icons', 'Piazzolla', 'Golos Text', Georgia, serif;
+  /* corners, shadows, movement */
+  --r: 4px; --r-2: 6px;
+  --lift: 0 12px 32px -12px rgba(43, 20, 35, 0.35), 0 2px 6px rgba(43, 20, 35, 0.12);
+  --ease: cubic-bezier(.2, .7, .2, 1); --quick: .14s; --slide: .26s;
+  --bar-h: 64px;
+
+  /* ---- the names the older rules use ---- */
+  --surface-page: var(--paper); --surface: var(--sheet); --surface-sunken: var(--paper-2); --surface-2: var(--sheet); --surface-1: var(--sheet);
+  --border: var(--rule); --border-line: var(--rule); --line: var(--rule-2); --glass-edge: var(--rule); --glass-blur: none;
+  --ink-soft: var(--ink-2); --ink-faint: var(--muted); --text-muted: var(--muted);
+  --brand: var(--wine); --brand-strong: var(--wine-2); --brand-soft: var(--wine-soft); --on-brand: var(--on-wine); --grad-brand: var(--wine);
+  --success: var(--emerald); --success-surface: var(--emerald-soft); --on-success: var(--on-wine);
+  --warning: var(--amber); --warning-surface: var(--amber-soft);
+  --danger: var(--madder); --danger-surface: var(--madder-soft); --on-danger: var(--on-wine);
+  --celebrate: var(--saffron); --on-celebrate: var(--ink);
+  --accent-green: var(--emerald); --air-moss: var(--emerald); --air-red: var(--madder); --air-moss-soft: var(--emerald-soft);
+  --c-red: var(--madder); --c-orange: var(--clay); --c-yellow: var(--saffron); --c-green: var(--emerald); --c-teal: var(--teal);
+  --c-blue: var(--indigo); --c-purple: var(--plum); --c-pink: var(--rose);
+  --category-blue: var(--indigo); --category-teal: var(--teal); --category-violet: var(--plum); --category-amber: var(--amber);
+  --category-rose: var(--rose); --category-green: var(--emerald); --category-cyan: var(--teal); --category-orange: var(--clay);
+  --category-coral: var(--madder); --category-pink: var(--rose); --on-category: var(--on-wine);
+  --radius-sm: var(--r); --radius-md: var(--r); --radius-lg: var(--r-2); --radius-xl: var(--r-2);
+  --shadow-sm: none; --shadow-md: none; --shadow-lg: var(--lift); --shadow-brand: none; --shadow-celebrate: none;
+  --bounce: var(--ease); --pop: 0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); min-height: 100vh; font-family: var(--font-text); line-height: 1.5; color-scheme: light; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea, optgroup { font-family: inherit; }
+h1, h2, h3 { text-wrap: balance; font-family: var(--font-title); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+::selection { background: var(--saffron); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+/* pictures of words and prizes stay in colour */
+.emoji-pic { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

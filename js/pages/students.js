@@ -392,7 +392,7 @@ function renderStudentsList() {
     let pill = '';
     if (info && info.level) {
       const pal = (typeof lessonColorForId === 'function') ? lessonColorForId(info.colorId) : null;
-      pill = '<span class="lesson-level-pill"' + (pal ? ' style="background:' + pal.surface + '; color:' + pal.color + ';"' : '') + '>' + escapeForHtml(info.level) + '</span>';
+      pill = '<span class="lesson-level-pill"' + '' + '>' + escapeForHtml(info.level) + '</span>';
     }
     const subParts = [count + ' student' + (count === 1 ? '' : 's')];
     if (info && info.days) subParts.push(info.days);
@@ -401,6 +401,7 @@ function renderStudentsList() {
     const pts = b.students.reduce((a, st) => a + pointsTotalFor(st.id), 0);
     html += '<div class="group-block' + (b.unassigned ? ' unassigned' : '') + '" role="button" tabindex="0" ' +
         'onclick="openStudentGroup(' + jsAttr(b.id) + ')" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();openStudentGroup(' + jsAttr(b.id) + ');}">' +
+      (b.unassigned ? '' : '<div class="group-cloth" data-cloth="' + escapeForHtml(b.name) + '" aria-hidden="true"></div>') +
       '<div class="group-block-main">' +
         '<div class="group-block-title"><b' + (b.unassigned ? '' : ' translate="no"') + '>' + escapeForHtml(b.name) + '</b>' + pill + '</div>' +
         '<div class="group-block-sub">' + subParts.map(escapeForHtml).join(' · ') + '</div>' +

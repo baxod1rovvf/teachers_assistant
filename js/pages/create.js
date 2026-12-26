@@ -621,7 +621,7 @@ html,body{margin:0;padding:0;height:100%;background:#101116;font-family:'Inter',
 .ta-screen .ta-blob2{display:none;}
 .ta-screen .ta-blob3{display:none;}
 .ta-screen .ta-road{display:none;}
-.ta-screen h1{position:relative;z-index:2;font-family:'Space Grotesk',sans-serif;font-size:1.9rem;margin:8px 0 2px;font-weight:800;}
+.ta-screen h1{position:relative;z-index:2;font-size:1.9rem;margin:8px 0 2px;font-weight:800;}
 .ta-screen h1 .ta-accent{color:#4F46E5;}
 .ta-screen .ta-underline{position:relative;z-index:2;width:46px;height:3px;background:#4F46E5;border-radius:2px;margin-bottom:14px;}
 .ta-screen p{position:relative;z-index:2;color:#B7BACB;max-width:460px;margin:0 0 6px;font-size:.95rem;line-height:1.6;}
@@ -688,7 +688,7 @@ html,body{margin:0;padding:0;height:100%;background:#101116;font-family:'Inter',
     <div style="font-size:2.2rem;">\ud83c\udfc6</div>
     <h1 style="font-size:1.4rem;">Certificate of Completion</h1>
     <div class="ta-underline" style="margin-left:auto;margin-right:auto;"></div>
-    <p style="margin-bottom:0;">This certifies that <b id="hwcCertName" style="color:#4F46E5;font-family:'Space Grotesk',sans-serif;"></b> has completed all ${rounds.length} exercises in ${escapeForHtml(title)}.</p>
+    <p style="margin-bottom:0;">This certifies that <b id="hwcCertName" style="color:#4F46E5;"></b> has completed all ${rounds.length} exercises in ${escapeForHtml(title)}.</p>
     <ul class="ta-cert-list">${rounds.map(r => '<li>\u2713 ' + escapeForHtml(r.label) + '</li>').join('')}</ul>
   </div>
 </div>

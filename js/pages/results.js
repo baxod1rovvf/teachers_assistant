@@ -67,10 +67,10 @@ function renderHwcResultsList() {
   const completed = docs.filter(d => d.completedCount === d.totalCount && d.totalCount > 0).length;
   const inProgress = docs.filter(d => d.completedCount > 0 && d.completedCount < d.totalCount).length;
   const avgProgressPct = total ? Math.round(docs.reduce((a, d) => a + (d.totalCount ? d.completedCount / d.totalCount : 0), 0) / total * 100) : null;
-  setResultsStatCard(1, null, 'rgba(232,115,15,0.14)', 'var(--brand)', String(total), 'Total Students');
-  setResultsStatCard(2, '\u2705', 'var(--success-surface)', 'var(--success)', String(completed), 'Completed');
-  setResultsStatCard(3, '\u23f3', 'rgba(79,126,227,0.14)', 'var(--category-blue)', String(inProgress), 'In Progress');
-  setResultsStatCard(4, '\ud83d\udcc8', 'rgba(245,179,1,0.16)', 'var(--celebrate)', avgProgressPct !== null ? avgProgressPct + '%' : '\u2014', 'Average Progress');
+  setResultsStatCard(1, null, String(total), 'Total Students');
+  setResultsStatCard(2, '\u2705', String(completed), 'Completed');
+  setResultsStatCard(3, '\u23f3', String(inProgress), 'In Progress');
+  setResultsStatCard(4, '\ud83d\udcc8', avgProgressPct !== null ? avgProgressPct + '%' : '\u2014', 'Average Progress');
 
   if (window.__hwcProgressError) {
     wrap.innerHTML = '<p class="empty-results">⚠️ Couldn\'t load the progress: ' + escapeForHtml(window.__hwcProgressError) + '. Check your internet connection and open View Results again.</p>';
@@ -400,21 +400,19 @@ function onResultsCodeInput() {
   }
 }
 
-function setResultsStatCard(n, icon, bg, color, value, label) {
+function setResultsStatCard(n, icon, value, label) {
   const iconEl = document.getElementById('resStatIcon' + n);
   const valEl = document.getElementById('resStatValue' + n);
   const labelEl = document.getElementById('resStatLabel' + n);
-  // icon === null means this slot has its own persistent contents (e.g. a mounted
-  // animation) that must not be wiped out by re-assigning textContent on every render.
-  if (iconEl) { if (icon !== null) iconEl.textContent = icon; iconEl.style.background = bg; iconEl.style.color = color; }
+  if (iconEl && icon !== null) iconEl.textContent = icon;
   if (valEl) valEl.textContent = value;
   if (labelEl) labelEl.textContent = label;
 }
 function setResultsStatsForCode() {
-  setResultsStatCard(1, null, 'rgba(232,115,15,0.14)', 'var(--brand)', '—', 'Submissions');
-  setResultsStatCard(2, null, '#145C4E', 'var(--success)', '—', 'Average Score');
-  setResultsStatCard(3, '⏱️', 'rgba(79,126,227,0.14)', 'var(--category-blue)', '—', 'Average Time');
-  setResultsStatCard(4, null, '#5C4108', 'var(--celebrate)', '—', 'Highest Score');
+  setResultsStatCard(1, null, '—', 'Submissions');
+  setResultsStatCard(2, null, '—', 'Average Score');
+  setResultsStatCard(3, '⏱️', '—', 'Average Time');
+  setResultsStatCard(4, null, '—', 'Highest Score');
 }
 
 function renderResultsTable(codeOverride) {
@@ -456,10 +454,10 @@ function renderResultsTable(codeOverride) {
   const avgTime = timed.length ? Math.round(timed.reduce((a, r) => a + r.timeSeconds, 0) / timed.length) : null;
   const avgTimeDisplay = avgTime !== null ? (String(Math.floor(avgTime / 60)).padStart(2, '0') + ':' + String(avgTime % 60).padStart(2, '0')) : '—';
 
-  setResultsStatCard(1, null, 'rgba(232,115,15,0.14)', 'var(--brand)', String(idMatches.length), 'Your students (with ID)');
-  setResultsStatCard(2, null, '#145C4E', 'var(--success)', avgScore !== null ? avgScore + '%' : '—', 'Average Score');
-  setResultsStatCard(3, '⏱️', 'rgba(79,126,227,0.14)', 'var(--category-blue)', avgTimeDisplay, 'Average Time');
-  setResultsStatCard(4, null, '#5C4108', 'var(--celebrate)', highScore !== null ? highScore + '%' : '—', 'Highest Score');
+  setResultsStatCard(1, null, String(idMatches.length), 'Your students (with ID)');
+  setResultsStatCard(2, null, avgScore !== null ? avgScore + '%' : '—', 'Average Score');
+  setResultsStatCard(3, '⏱️', avgTimeDisplay, 'Average Time');
+  setResultsStatCard(4, null, highScore !== null ? highScore + '%' : '—', 'Highest Score');
 
   window.__lastResultsMatches = matches;
 

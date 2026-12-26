@@ -4,54 +4,8 @@
    sections doesn't reload the app: taNavigate() fetches the other section's
    file once, adds its panels and scripts to this page, and switches to it
    (see PAGE NAVIGATION below). Opening any file directly still works too. */
-/* ================= ANIMATION BUDGET =================
-   Every looping Lottie animation pauses while it can't be seen (scrolled
-   away, inside the closed sidebar, or the tab is in the background) and
-   resumes when it comes back. Phones also draw them at lower quality. This
-   keeps the app smooth on phones and saves battery. */
 const TA_LOW_POWER = (window.matchMedia && window.matchMedia('(max-width: 860px), (pointer: coarse)').matches) ||
   !!(navigator.connection && navigator.connection.saveData);
-(function () {
-  if (typeof lottie === 'undefined' || lottie.__taManaged) return;
-  lottie.__taManaged = true;
-  if (TA_LOW_POWER && lottie.setQuality) lottie.setQuality('low');
-  const managed = new Map(); // container -> { anim, visible }
-  const sync = entry => {
-    const { anim, visible } = entry;
-    const shouldRun = visible && !document.hidden;
-    if (!shouldRun && !anim.isPaused) { anim.__taAutoPaused = true; anim.pause(); }
-    else if (shouldRun && anim.__taAutoPaused) { anim.__taAutoPaused = false; anim.play(); }
-  };
-  const io = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      const entry = managed.get(e.target);
-      if (!entry) return;
-      // off-screen or hidden (visibility:hidden, e.g. the closed sidebar) counts as not visible
-      entry.visible = e.isIntersecting && getComputedStyle(e.target).visibility !== 'hidden';
-      sync(entry);
-    });
-  }) : null;
-  document.addEventListener('visibilitychange', () => managed.forEach(sync));
-  // the sidebar hides with visibility, which IntersectionObserver doesn't report: re-check when it opens/closes
-  document.addEventListener('transitionend', e => {
-    if (!e.target.classList || !e.target.classList.contains('sidebar')) return;
-    managed.forEach((entry, el) => { if (e.target.contains(el)) { entry.visible = getComputedStyle(el).visibility !== 'hidden'; sync(entry); } });
-  });
-  const load = lottie.loadAnimation.bind(lottie);
-  lottie.loadAnimation = function (params) {
-    const anim = load(params);
-    const el = params && params.container;
-    if (io && el && params.loop !== false && params.autoplay !== false) {
-      const old = managed.get(el);
-      if (old) managed.delete(el);
-      managed.set(el, { anim: anim, visible: true });
-      io.observe(el);
-      anim.addEventListener('destroy', () => { managed.delete(el); io.unobserve(el); });
-    }
-    return anim;
-  };
-})();
-
 const TA_PAGES = {
   main: 'index.html',
   createpicker: 'create.html',
@@ -360,16 +314,6 @@ async function taLoadPageNow(file) {
   }
   TA_PAGE_TITLES[file] = doc.title;
   TA_LOADED_PAGES.add(file);
-  taInitSectionAnims();
-}
-
-// Animations that live inside one section's panels (not the shared top bar).
-// taStartPage() only sees the first section's panels, so this runs again each
-// time taLoadPage() adds another section; each init skips a spot already playing.
-function taInitSectionAnims() {
-  initHeroTaskAnim();
-  initCreateHeadingAnim();
-  initPercentStatAnims();
 }
 
 let taNavigateBusy = null;
@@ -1040,7 +984,7 @@ function setTeacherName(v) {
 /* ================= THEME (day / night) ================= */
 const LS_THEME = 'ta_theme';
 
-/* Loom has one look: dark "Teacher Studio" from 2026-11-07, light "Mountain Air" since 2026-11-15 (teacher's screenshot) */
+/* Loom has one look, a light one: "The cloth" (2026-12-26) */
 function getTheme() { return 'light'; }
 
 function setTheme(t) {
@@ -1051,10 +995,10 @@ function setTheme(t) {
 function applyTheme() {
   const t = getTheme();
   document.body.classList.toggle('light-theme', t === 'light');
-  document.body.classList.add('loom-fun', 'loom-studio', 'loom-air');   // "Mountain Air" (2026-11-15) on top of "Teacher Studio" (2026-11-07) and the 2026-11-02 layout
+  document.body.classList.add('loom-silk');   // the look is "The cloth" (2026-12-26): css/tokens.css + css/loom.css
   // the phone's status bar (installed app) takes the page colour
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', '#EEF2F2');
+  if (meta) meta.setAttribute('content', '#FBBB28');
   const btn = document.getElementById('themeToggleBtn');
   if (btn) {
     btn.innerHTML = t === 'light' ? TA_MOON_SVG : TA_SUN_SVG;
@@ -2779,15 +2723,12 @@ function taOpenResultsFor(code, setUid) {
 window.taOpenResultsFor = taOpenResultsFor;
 
 function renderLessonRow(o) {
-  const palette = lessonColorForId(o.entry.id);
-  const levelPill = o.entry.level
-    ? '<span class="lesson-level-pill" style="background:' + palette.surface + '; color:' + palette.color + ';">' + escapeForHtml(o.entry.level) + '</span>'
-    : '';
+  const levelPill = o.entry.level ? '<span class="lesson-level-pill">' + escapeForHtml(o.entry.level) + '</span>' : '';
   const withinDay = (o.date.getTime() - Date.now()) <= (24 * 60 * 60 * 1000);
   const soonBadge = withinDay ? '<div class="lesson-soon-badge">⏰ ' + formatTimeUntil(o.date) + '</div>' : '';
-  // lessons in the next 24 hours stand out: tinted in the group's colour, with a glowing edge
-  return '<div class="lesson-row' + (withinDay ? ' lesson-soon' : '') + '"' + (withinDay ? ' style="--lesson-c:' + palette.color + ';"' : '') + '>' +
-    '<div class="lesson-accent" style="background:' + palette.color + ';"></div>' +
+  // each lesson with a strip of its group's own cloth; lessons in the next 24 hours say how soon they are
+  return '<div class="lesson-row' + (withinDay ? ' lesson-soon' : '') + '">' +
+    '<div class="lesson-accent" data-cloth="' + escapeForHtml(o.entry.group || 'Lesson') + '"></div>' +
     '<div class="lesson-time-col"><div class="lesson-time-val">' + formatTimeDisplay(o.entry.time) + '</div><div class="lesson-day-val">' + SCHEDULE_DAY_SHORT[o.date.getDay()] + '</div>' + soonBadge + '</div>' +
     '<button type="button" class="lesson-group-col lesson-plan-open" title="Lesson plan" onclick="openLessonPlanModal(' + jsAttr(o.entry.id) + ')"><span class="lesson-group-icon" aria-hidden="true">👥</span><b>' + escapeForHtml(o.entry.group || 'Untitled group') + '</b><span class="lesson-plan-hint">📝</span></button>' +
     '<div class="lesson-level-col">' + levelPill + '</div>' +
@@ -2940,34 +2881,14 @@ function goToScheduleSettings() {
 
 /* ================= LOTTIE ANIMATIONS ================= */
 
-function initRobotHiAnim() {
-  if (document.body.classList.contains('loom-studio')) return;   // no waving robot in the dark studio look (2026-11-07)
-  const el = document.getElementById('robotHiAnim');
-  if (!el || typeof lottie === 'undefined') return;
-  try {
-    el.innerHTML = '';
-    lottie.loadAnimation({
-      container: el,
-      renderer: 'svg',
-      loop: true,
-      autoplay: true,
-      animationData: ROBOT_SAYS_HI_ANIM
-    });
-  } catch (e) { /* animation is decorative — fail silently */ }
-}
-window.initRobotHiAnim = initRobotHiAnim;
-
 function initWelcomeSplash() {
   const overlay = document.getElementById('welcomeSplashOverlay');
-  const animEl = document.getElementById('welcomeSplashAnim');
-  if (!overlay || !animEl) return;
-  let anim = null;
+  if (!overlay) return;
   function dismiss() {
     overlay.classList.add('hide');
     document.body.style.overflow = '';
     setTimeout(function () {
       overlay.style.display = 'none';
-      if (anim) { try { anim.destroy(); } catch (e) { /* ignore */ } }
     }, 450);
   }
 
@@ -2981,24 +2902,32 @@ function initWelcomeSplash() {
   }
 
   document.body.style.overflow = 'hidden';
-  if (typeof lottie !== 'undefined') {
-    try {
-      animEl.innerHTML = '';
-      anim = lottie.loadAnimation({ container: animEl, renderer: 'svg', loop: false, autoplay: true, animationData: WELCOME_ANIM });
-    } catch (e) { /* keep the emoji fallback already in the markup */ }
-    const loginAnimEl = document.getElementById('loginStageAnim');
-    if (loginAnimEl) {
-      try {
-        loginAnimEl.innerHTML = '';
-        lottie.loadAnimation({ container: loginAnimEl, renderer: 'svg', loop: true, autoplay: true, animationData: LOGIN_STAGE_ANIM });
-      } catch (e) { /* keep the emoji fallback already in the markup */ }
-    }
-  }
   const userEl = document.getElementById('taLoginUser');
   const passEl = document.getElementById('taLoginPass');
   const last = window.taRaw.get('ta_last_login');
   if (userEl && last) userEl.value = last;
+  taLoginCloth(userEl);
   setTimeout(function () { (userEl && !userEl.value ? userEl : passEl).focus(); }, 60);
+}
+
+/* The sign-in page's cloth is woven from the login as it is typed: each change lays a new cloth over the old one, from the top down.
+   Nothing typed yet: Loom's own. */
+function taLoginCloth(userEl) {
+  const box = document.getElementById('loginCloth');
+  if (!box || !window.taCloth) return;
+  let shown = '', timer = 0;
+  const lay = first => {
+    const name = (userEl && userEl.value.trim()) || 'loom';
+    if (name.toLowerCase() === shown) return;
+    shown = name.toLowerCase();
+    const el = document.createElement('div');
+    el.className = 'login-cloth' + (first ? '' : ' weave');
+    el.style.backgroundImage = 'url(' + window.taCloth(name, 240) + ')';
+    box.appendChild(el);
+    setTimeout(() => { while (box.firstChild && box.firstChild !== el && el.parentNode) box.removeChild(box.firstChild); }, 750);
+  };
+  lay(true);
+  if (userEl) userEl.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(lay, 90); });
 }
 
 async function taSubmitLogin(ev) {
@@ -3120,72 +3049,6 @@ function taAskCloudPassword() {
   };
 }
 window.taCloudCheck = taCloudCheck;
-
-/* ================= LOTTIE ANIMATIONS: toggle, brand, statistics ================= */
-
-
-
-// The Dashboard's greeting card: a laptop with code on its screen (the teacher's
-// "Programming Computer" lottie), loaded from the site only when the Dashboard is there.
-function initHeroTaskAnim() {
-  const el = document.getElementById('heroTaskAnim');
-  if (!el || el.dataset.ready || typeof lottie === 'undefined') return;
-  if (TA_PHONE_MQ.matches) return;   // hidden on phones: don't even download it
-  el.dataset.ready = '1';
-  try {
-    lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: true, path: 'animations/welcome-computer.json',
-      rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
-  } catch (e) { /* decorative — fail silently */ }
-}
-
-function initStatsIconAnim() {
-  const el = document.getElementById('statsIconAnim');
-  if (!el || typeof lottie === 'undefined') return;
-  try {
-    el.innerHTML = '';
-    lottie.loadAnimation({
-      container: el,
-      renderer: 'svg',
-      loop: true,
-      autoplay: true,
-      animationData: CHART_GROW_ANIM
-    });
-  } catch (e) { /* decorative — fail silently */ }
-}
-window.initStatsIconAnim = initStatsIconAnim;
-
-function initCreateIconAnim() {
-  const el = document.getElementById('createIconAnim');
-  if (!el || typeof lottie === 'undefined') return;
-  try {
-    el.innerHTML = '';
-    lottie.loadAnimation({
-      container: el,
-      renderer: 'svg',
-      loop: true,
-      autoplay: true,
-      animationData: REPORT_GEN_ANIM
-    });
-  } catch (e) { /* decorative — fail silently */ }
-}
-window.initCreateIconAnim = initCreateIconAnim;
-
-function initCreateHeadingAnim() {
-  const el = document.getElementById('createHeadingAnim');
-  if (!el || el.dataset.ready || typeof lottie === 'undefined') return;
-  try {
-    el.innerHTML = '';
-    el.dataset.ready = '1';
-    lottie.loadAnimation({
-      container: el,
-      renderer: 'svg',
-      loop: true,
-      autoplay: true,
-      animationData: REPORT_GEN_ANIM
-    });
-  } catch (e) { /* decorative — fail silently */ }
-}
-window.initCreateHeadingAnim = initCreateHeadingAnim;
 
 /* ================= AI ROBOT ASSISTANT (floating, draggable FAQ helper) ================= */
 const AI_ROBOT_SEGMENTS = { idle: [0, 29], yes: [31, 105], no: [106, 180], alert: [181, 270], thinking: [271, 390], jump: [391, 479] };
@@ -3358,41 +3221,6 @@ function getAiRobotAllFaq() {
   return out;
 }
 
-let aiRobotLottieAnim = null;
-let aiRobotReturnToIdle = false;
-function initAiRobotAnimPlayer() {
-  if (document.body.classList.contains('loom-studio')) return;   // a round button with the bot icon since 2026-11-07
-  const el = document.getElementById('aiRobotAnim');
-  if (!el || typeof lottie === 'undefined' || aiRobotLottieAnim) return;
-  try {
-    el.innerHTML = '';
-    aiRobotLottieAnim = lottie.loadAnimation({
-      container: el, renderer: 'svg', loop: false, autoplay: false, animationData: AI_ROBOT_ANIM
-    });
-    aiRobotLottieAnim.addEventListener('DOMLoaded', function () {
-      aiRobotLottieAnim.loop = true;
-      aiRobotLottieAnim.playSegments(AI_ROBOT_SEGMENTS.idle, true);
-    });
-    aiRobotLottieAnim.addEventListener('complete', function () {
-      if (aiRobotReturnToIdle) {
-        aiRobotReturnToIdle = false;
-        aiRobotLottieAnim.loop = true;
-        aiRobotLottieAnim.playSegments(AI_ROBOT_SEGMENTS.idle, true);
-      }
-    });
-  } catch (e) { /* decorative — fail silently */ }
-}
-function playAiRobotOnce(name) {
-  if (!aiRobotLottieAnim) return;
-  const seg = AI_ROBOT_SEGMENTS[name];
-  if (!seg) return;
-  try {
-    aiRobotReturnToIdle = true;
-    aiRobotLottieAnim.loop = false;
-    aiRobotLottieAnim.playSegments(seg, true);
-  } catch (e) { /* ignore */ }
-}
-
 /* ---- wandering ---- */
 let aiRobotWanderTimer = null;
 let aiRobotWanderPaused = false;
@@ -3484,7 +3312,6 @@ function aiRobotInitDrag() {
       aiRobotDragState.moved = true;
       widget.classList.add('dragging');
       closeAiRobotBubble();
-      playAiRobotOnce('alert');
     }
     if (aiRobotDragState.moved) {
       const b = aiRobotBounds();
@@ -3540,7 +3367,6 @@ function aiRobotBowl() {
   aiRobotStopBowling();
   closeAiRobotBubble();
   aiRobotPauseWander();
-  playAiRobotOnce('alert');
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const radius = widget.offsetWidth / 2;
   let x = parseFloat(widget.style.left) || 0;
@@ -3579,7 +3405,6 @@ function aiRobotBowl() {
     widget.classList.add('settling');
     widget.style.transform = 'rotate(0deg)';
     setTimeout(function () { widget.classList.remove('settling'); widget.style.transform = ''; }, 450);
-    playAiRobotOnce('jump');
     aiRobotResumeWander();
   }
   aiRobotBowlFrame = requestAnimationFrame(step);
@@ -3658,7 +3483,6 @@ async function aiRobotAsk(question) {
   aiRobotChat.push({ role: 'user', text: question });
   aiRobotBusy = true;
   renderAiRobotChat();
-  playAiRobotOnce('thinking');
   const url = taAiUrl();
   let answer = '', note = '', why = '';
   if (url) {
@@ -3682,7 +3506,6 @@ async function aiRobotAsk(question) {
   aiRobotChat.push({ role: 'assistant', text: answer, note: !!note });
   aiRobotBusy = false;
   renderAiRobotChat();
-  playAiRobotOnce('yes');
   const input = document.getElementById('aiRobotInput');
   if (input) input.focus();
 }
@@ -3714,7 +3537,6 @@ function openAiRobotBubble() {
   setTimeout(() => { const i = document.getElementById('aiRobotInput'); if (i) i.focus(); }, 50);
   aiRobotBubbleOpen = true;
   aiRobotPauseWander();
-  playAiRobotOnce('thinking');
 }
 function closeAiRobotBubble() {
   const bubble = document.getElementById('aiRobotBubble');
@@ -3746,7 +3568,6 @@ function initAiRobotWidget() {
   // park it in the bottom-right corner, out of the way of the content (on phones above the tab bar)
   widget.style.left = b.maxX + 'px';
   widget.style.top = (TA_LOW_POWER ? Math.max(b.minY, b.maxY - 70) : b.maxY) + 'px';
-  initAiRobotAnimPlayer();
   aiRobotInitDrag();
   // the keyboard (Enter / Space on the robot button) opens the chat too; mouse and finger taps go through the drag code
   const btn = document.getElementById('aiRobotAnim');
@@ -3755,23 +3576,6 @@ function initAiRobotWidget() {
 }
 window.initAiRobotWidget = initAiRobotWidget;
 
-/* ================= RESULTS PERCENTAGE STAT ANIMATIONS ================= */
-function initPercentStatAnim(containerId) {
-  const el = document.getElementById(containerId);
-  if (!el || el.dataset.ready || typeof lottie === 'undefined') return;
-  try {
-    el.innerHTML = '';
-    el.dataset.ready = '1';
-    lottie.loadAnimation({
-      container: el, renderer: 'svg', loop: true, autoplay: true, animationData: PERCENT_LOADING_ANIM
-    });
-  } catch (e) { /* decorative — fail silently */ }
-}
-function initPercentStatAnims() {
-  initPercentStatAnim('avgScorePercentAnim');
-  initPercentStatAnim('highScorePercentAnim');
-}
-window.initPercentStatAnims = initPercentStatAnims;
 
 
 /* ================= INSTALL AS AN APP =================
@@ -3984,18 +3788,17 @@ document.addEventListener('keydown', function (e) {
 });
 
 /* ================= TOP BAR (tab bar on phones) =================
-   Fixed at the top, in the page's own colour: the logo; the 5 sections in the
-   middle — the one you're in sits in a circle of the design's colour, which
-   moves like a drop of liquid when you switch (taMoveTabBlob); and on the
-   right search, design (which also picks day or night), Settings and the profile.
-   Phones (860px and narrower): the 5 sections become a tab bar at the bottom. */
+   A saffron bar fixed at the top: the name; the sections as words, the open one on a tab
+   of paper that slides along when you switch (taMoveTabBlob); on the right search, Settings
+   and the profile. Phones (860px and narrower): the sections become a bar of icons at the
+   bottom, and only the open one shows its name. */
 const TA_TOPBAR_TABS = [
-  { tab: 'main', href: 'index.html', label: 'Dashboard', emoji: '🏠', color: '#FF6B6B', icon: 'house' },
-  { tab: 'createpicker', href: 'create.html', label: 'Create', emoji: '✨', color: '#FFB020', icon: 'sparkles' },
-  { tab: 'course', href: 'course.html', label: 'Course', emoji: '🗺️', color: '#22C3D6', icon: 'map' },
-  { tab: 'myexercises', href: 'my-exercises.html', label: 'My Exercises', emoji: '📚', color: '#22C58B', icon: 'library' },
-  { tab: 'dashboard', href: 'statistics.html', label: 'Statistics', emoji: '📊', color: '#3D8BFF', icon: 'chart-column' },
-  { tab: 'students', href: 'students.html', label: 'Students', emoji: '🧑‍🎓', color: '#A25CF5', icon: 'graduation-cap' }
+  { tab: 'main', href: 'index.html', label: 'Dashboard', emoji: '🏠', icon: 'house' },
+  { tab: 'createpicker', href: 'create.html', label: 'Create', emoji: '✨', icon: 'sparkles' },
+  { tab: 'course', href: 'course.html', label: 'Course', emoji: '🗺️', icon: 'map' },
+  { tab: 'myexercises', href: 'my-exercises.html', label: 'My Exercises', emoji: '📚', icon: 'library' },
+  { tab: 'dashboard', href: 'statistics.html', label: 'Statistics', emoji: '📊', icon: 'chart-column' },
+  { tab: 'students', href: 'students.html', label: 'Students', emoji: '🧑‍🎓', icon: 'graduation-cap' }
 ];
 function taMountTopBar() {
   if (document.getElementById('taTopbar')) return;
@@ -4004,12 +3807,12 @@ function taMountTopBar() {
   bar.className = 'ta-topbar';
   bar.id = 'taTopbar';
   bar.innerHTML =
-    '<a class="tb-brand tb-link" href="index.html" title="Dashboard" aria-label="Loom — Dashboard"><span class="tb-logo" aria-hidden="true"><i class="lc lc-layers"></i></span>' +
-      '<span class="brand-name" translate="no"><b>loom</b><small>Teacher Studio</small></span></a>' +
+    '<a class="tb-brand tb-link" href="index.html" title="Dashboard" aria-label="Loom — Dashboard">' +
+      '<span class="brand-name" translate="no"><b>loom</b></span></a>' +
     '<nav class="tb-nav" id="taTabNav" aria-label="Sections">' +
-      '<svg class="tb-blob-svg" aria-hidden="true"><path id="taTabBlob" class="tb-blob-path"/></svg>' +
+      '<span class="tb-slip" id="taTabBlob" aria-hidden="true"></span>' +
       TA_TOPBAR_TABS.map(t => '<a class="tb-tab tb-link" href="' + t.href + '" data-tab="' + t.tab + '" title="' + t.label + '" aria-label="' + t.label + '">' +
-        '<span class="tb-ic" aria-hidden="true" style="--tab-c:' + t.color + '"><i class="lc lc-' + t.icon + '"></i></span></a>').join('') +
+        '<span class="tb-ic" aria-hidden="true"><i class="lc lc-' + t.icon + '"></i></span><span class="tb-name">' + t.label + '</span></a>').join('') +
     '</nav>' +
     '<div class="tb-tools">' +
       '<button class="tb-tool tb-refresh" id="taRefreshBtn" type="button" onclick="taRefreshApp(this)" title="Refresh" aria-label="Refresh">' +
@@ -4062,68 +3865,15 @@ document.addEventListener('keydown', e => {
 });
 window.taToggleProfileMenu = taToggleProfileMenu;
 
-// Moves the coloured circle to the section you're in. Animated like a drop of liquid
-// (as in the "Liquid Tab Bar" animation): the front races to the new section, the back
-// follows a little later, joined by a narrowing neck — then it wobbles as it settles.
-const TA_BLOB_R = 21;
-let taTabBlobAt = null, taTabBlobRaf = 0;
-function taBlobPath(x1, r1, x2, r2, y, rx, ry) {
-  // one circle (an ellipse while it wobbles)
-  if (Math.abs(x2 - x1) < 0.5) {
-    rx = rx || r2; ry = ry || r2;
-    return 'M' + (x2 - rx) + ',' + y + ' a' + rx + ',' + ry + ' 0 1,0 ' + (2 * rx) + ',0 a' + rx + ',' + ry + ' 0 1,0 ' + (-2 * rx) + ',0 Z';
-  }
-  // back circle (x1, r1) joined to the front circle (x2, r2) by a neck that narrows in the middle
-  const dir = x2 > x1 ? 1 : 0, mx = (x1 + x2) / 2;
-  const waist = Math.max(3, Math.min(r1, r2) * (1 - Math.min(1, Math.abs(x2 - x1) / 260) * 0.55));
-  return 'M' + x1 + ',' + (y - r1) +
-    ' Q' + mx + ',' + (y - waist) + ' ' + x2 + ',' + (y - r2) +
-    ' A' + r2 + ',' + r2 + ' 0 1,' + dir + ' ' + x2 + ',' + (y + r2) +
-    ' Q' + mx + ',' + (y + waist) + ' ' + x1 + ',' + (y + r1) +
-    ' A' + r1 + ',' + r1 + ' 0 1,' + dir + ' ' + x1 + ',' + (y - r1) + ' Z';
-}
+// Slides the paper tab (on phones: the saffron slab) under the section you're in.
 function taMoveTabBlob(animate) {
-  const nav = document.getElementById('taTabNav'), blob = document.getElementById('taTabBlob');
-  if (!nav || !blob) return;
-  cancelAnimationFrame(taTabBlobRaf);
+  const nav = document.getElementById('taTabNav'), slip = document.getElementById('taTabBlob');
+  if (!nav || !slip) return;
   const active = nav.querySelector('.tb-tab.active');
-  if (!active) { blob.setAttribute('d', ''); taTabBlobAt = null; return; }
-  const ic = active.querySelector('.tb-ic');
-  nav.style.setProperty('--blob-c', ic.style.getPropertyValue('--tab-c') || 'var(--brand)');   // each section has its own colour
-  const nr = nav.getBoundingClientRect(), ir = ic.getBoundingClientRect();
-  if (!ir.width) return; // not drawn yet
-  const x = ir.left + ir.width / 2 - nr.left, y = ir.top + ir.height / 2 - nr.top;
-  const from = taTabBlobAt;
-  taTabBlobAt = { x: x, y: y };
-  const R = TA_BLOB_R;
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!animate || !from || reduce || Math.abs(from.x - x) < 1) { blob.setAttribute('d', taBlobPath(x, R, x, R, y)); return; }
-  const x0 = from.x, dur = 700, t0 = performance.now();
-  const clamp = v => Math.max(0, Math.min(1, v));
-  const outCubic = v => 1 - Math.pow(1 - v, 3);
-  const inOut = v => v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
-  const step = now => {
-    const t = clamp((now - t0) / dur);
-    const head = x0 + (x - x0) * outCubic(clamp(t / 0.5));
-    const tp = inOut(clamp((t - 0.1) / 0.55));
-    const tail = x0 + (x - x0) * tp;
-    let d;
-    if (tp < 1) {
-      const rTail = R * (1 - 0.55 * Math.sin(Math.PI * Math.min(1, tp * 1.1)));   // the back thins as it follows
-      const rHead = R * (1 + 0.06 * Math.sin(Math.PI * clamp(t / 0.5)));
-      d = taBlobPath(tail, Math.max(4, rTail), head, rHead, y);
-    } else {
-      // together again: a little wobble that fades out
-      const w = clamp((t - 0.65) / 0.35), k = Math.sin(w * Math.PI * 3) * (1 - w) * 0.14;
-      d = taBlobPath(x, R, x, R, y, R * (1 + k), R * (1 - k));
-    }
-    blob.setAttribute('d', d);
-    if (t < 1) taTabBlobRaf = requestAnimationFrame(step);
-    else blob.setAttribute('d', taBlobPath(x, R, x, R, y));
-  };
-  taTabBlobRaf = requestAnimationFrame(step);
-  // the icon pops in its new circle
-  if (ic.animate) ic.animate([{ transform: 'scale(0.6)' }, { transform: 'scale(1.15)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 420, delay: 220, easing: 'ease-out', fill: 'backwards' });
+  if (!active || !active.offsetWidth) { slip.style.width = '0'; return; }
+  slip.classList.toggle('go', !!animate && slip.offsetWidth > 0);
+  slip.style.width = active.offsetWidth + 'px';
+  slip.style.transform = 'translateX(' + (active.offsetLeft - nav.clientLeft) + 'px)';
 }
 window.taMoveTabBlob = taMoveTabBlob;
 
@@ -4145,15 +3895,13 @@ function taStartPage(defaultTab) {
   applyTheme();
   updateSoundToggleUI();
   applyAvatar();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => taMoveTabBlob(false));
   document.getElementById('tbProfileName').textContent = getTeacherName();
   (function () { const el = document.getElementById('tbProfileLogin'); if (el && taCurrentLogin()) el.textContent = '@' + taCurrentLogin(); })();
   // create.html#flashcard opens the Flashcard builder directly, and so on.
   const hashTab = decodeURIComponent(location.hash.slice(1));
   switchTo(hashTab && document.getElementById('panel-' + hashTab) ? hashTab : defaultTab);
   initWelcomeSplash();
-  initStatsIconAnim();
-  initCreateIconAnim();
-  taInitSectionAnims();
   initAiRobotWidget();
 
   setTimeout(showReminderToastIfDue, 900);

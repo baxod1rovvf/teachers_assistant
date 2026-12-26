@@ -1,0 +1,82 @@
+/* The ranked results table of a step (js/pages/ielts-journey.js skTableHtml, js/results-link.js) and the results link — on the teacher's and the students' pages. */
+/* Results table (course.js skTableHtml) — fixed light colours in both themes, so it looks like the picture it downloads */
+.sk-rt { --rt-line: var(--ink); --rt-ink: var(--ink); --rt-soft: var(--ink-2); color: var(--rt-ink); background: var(--sheet); border: 1px solid var(--rt-line);
+  border-radius: var(--r-2); box-shadow: none; overflow: hidden; }
+.sk-rt-head { background: var(--ink); color: var(--paper-2); padding: 16px 22px 18px; display: flex; flex-direction: column; gap: 6px; }
+.sk-rt-brand { font-weight: 700; color: var(--saffron); font-size: .95rem; }
+.sk-rt-title { font-weight: 700; font-size: 1.6rem; line-height: 1.2; overflow-wrap: anywhere; }
+.sk-rt-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--wine-soft); font-weight: 700; }
+.sk-rt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.sk-rt-chip { padding: 4px 12px; border-radius: var(--r); font-weight: 700; font-size: .85rem; color: var(--ink); border: 1px solid var(--indigo); }
+.sk-rt-chip.sk-rt-listening { background: var(--indigo); } .sk-rt-chip.sk-rt-reading { background: var(--emerald); } .sk-rt-chip.sk-rt-writing { background: var(--saffron); }
+.sk-rt-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.sk-rt-grid { min-width: 640px; }
+.sk-rt-cols, .sk-rt-row { display: grid; grid-template-columns: 40px 40px minmax(120px, 1fr) repeat(3, 104px) 112px; gap: 10px; align-items: center; padding: 0 18px; }
+.sk-rt-cols { padding-top: 12px; padding-bottom: 6px; font-size: .8rem; font-weight: 700; color: var(--rt-soft); }
+.sk-rt-cols span:nth-child(n+4) { text-align: center; }
+.sk-rt-row { min-height: 72px; border-top: 1px solid var(--paper-2); }
+.sk-rt-row:nth-child(odd) { background: var(--rule-2); }
+.sk-rt-place { text-align: center; font-weight: 700; font-size: 1.15rem; }
+.sk-rt-place.medal { font-size: 1.6rem; }
+.sk-rt-row .res-avatar { width: 38px; height: 38px; color: var(--on-wine); }
+.sk-rt-name { font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
+.sk-rt-cell, .sk-rt-overall { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; border-radius: var(--r);
+  border: 1px solid transparent; line-height: 1.1; }
+.sk-rt-cell b, .sk-rt-overall b { font-weight: 700; font-size: 1.45rem; }
+.sk-rt-cell small, .sk-rt-overall small { font-size: .8rem; font-weight: 700; }
+.sk-rt .good { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald); }
+.sk-rt .mid { background: var(--saffron-soft); color: var(--amber); border-color: var(--saffron); }
+.sk-rt .low { background: var(--madder-soft); color: var(--madder); border-color: var(--madder); }
+.sk-rt .pending { background: var(--paper-2); color: var(--ink-2); border-color: transparent; }
+.sk-rt .none { background: var(--rule-2); color: var(--ink-2); font-weight: 700; font-size: 1.3rem; }
+.sk-rt-overall { box-shadow: none; border-color: var(--rt-line); }
+.sk-rt-wbtn { font: inherit; cursor: pointer; width: 100%; transition: transform .15s var(--bounce); }
+.sk-rt-wbtn:hover { transform: translateY(-2px); box-shadow: none; }
+.sk-rt-wbtn:focus-visible { outline: 1px solid var(--brand); outline-offset: 2px; }
+.sk-rt-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 14px 22px; border-top: 1px solid var(--rt-line);
+  font-weight: 700; font-size: 1.1rem; }
+.sk-rt-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 14px; margin-top: 16px; }
+.sk-rt-actions .sk-hint { margin-right: auto; }
+@media (max-width: 560px) {
+  .sk-rt-title { font-size: 1.3rem; }
+  .sk-rt-head { padding: 14px 16px; }
+  .sk-rt-cols, .sk-rt-row { padding: 0 12px; }
+}
+/* Results link (results-link.html, js/results-link.js) */
+.rl-wait { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: var(--r); background: var(--saffron-soft); color: var(--amber); border: 1px solid var(--saffron); font-weight: 700; }
+.rl-wait small { font-weight: 600; }
+.rl-hint { text-align: center; }
+.rl-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; background: var(--veil); }
+.rl-modal-card { position: relative; width: min(560px, 100%); margin: 4vh 0; padding: 22px 18px 20px; border-radius: var(--r-2); background: var(--sheet); color: var(--ink); border: 1px solid var(--ink); box-shadow: none; min-width: 0; }
+.rl-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; background: transparent; font-size: 1.2rem; cursor: pointer; color: var(--ink); }
+.rl-score { display: flex; align-items: baseline; gap: 6px; }
+.rl-score b { font-size: 2.4rem; line-height: 1; }
+.rl-score span { color: var(--ink-2); font-weight: 700; }
+.rl-modal .sk-wv-text { overflow-wrap: anywhere; }
+.rl-modal .sk-wv-mistakes li, .rl-modal .sk-wv-better li { overflow-wrap: anywhere; }
+/* Writing view (common.js viewSkillWriting) */
+.sk-wv { display: flex; flex-direction: column; gap: 12px; }
+.sk-wv-who { display: flex; flex-direction: column; gap: 2px; }
+.sk-wv-who b { font-size: 1.2rem; }
+.sk-wv-who span { color: var(--ink-soft); font-weight: 600; }
+.sk-wv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sk-wv-text { white-space: pre-wrap; line-height: 1.7; padding: 14px 16px; border-radius: var(--r); background: var(--surface-sunken); border: 1px solid var(--border);
+  max-height: 40vh; overflow-y: auto; overflow-wrap: anywhere; }
+.sk-wv-text mark { background: color-mix(in srgb, var(--c-red) 22%, transparent); color: inherit; text-decoration: underline wavy var(--c-red); text-underline-offset: 3px; border-radius: var(--r); padding: 0 2px; }
+.sk-wv-mistakes { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.sk-wv-mistakes small { display: block; color: var(--ink-soft); font-size: .8rem; }
+.sk-wv-bad { text-decoration: line-through; color: var(--danger); font-weight: 700; }
+.sk-wv-fix { color: var(--success); font-weight: 700; }
+.sk-wv-band { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+.sk-wv-band label { font-weight: 700; }
+.sk-wv-band input { width: 90px; }
+.sk-wv-how { color: var(--ink-soft); font-weight: 700; font-size: .85rem; }
+.res-band { font-weight: 700; }
+
+
+/* ---------- a writing's window ---------- */
+.sk-wv-ai { margin-top: 10px; } .sk-wv-parts { font-weight: 600; margin-bottom: 6px; } .sk-wv-sub { font-weight: 700; margin: 12px 0 4px; }
+.sk-wv-better, .sk-wv-tips, .sk-wv-praise { margin: 0 0 0 18px; line-height: 1.55; } .sk-wv-praise li::marker { content: '✓  '; color: var(--emerald); }
+.sk-wv-betterv { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; padding: 12px 14px; border-radius: var(--r); background: var(--emerald-soft); }
+.sk-wv-wait, .sk-wv-noai { margin-top: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+

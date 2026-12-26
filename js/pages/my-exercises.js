@@ -114,7 +114,7 @@ function renderRecentExercises() {
       : ((item.setKind === 'homework' || item.typeLabel === 'Homework') ? 'homework' : '');
     const setBadge = setKind ? '<span class="badge-set ' + setKind + '">' + (setKind === 'class' ? 'Class' : 'Homework') + '</span>' : '';
     const disabledBadge = setBadge + (item.disabled
-      ? '<span class="badge-type" style="background:rgba(232,103,74,0.14); color:var(--danger);">Points off</span>'
+      ? '<span class="badge-type" style="background:var(--danger-surface); color:var(--danger);">Points off</span>'
       : (setKind ? '' : '<span class="badge-type">' + escapeForHtml(item.typeLabel) + '</span>'));
     const gName = groupNames[item.groupId];
     const groupBtn = '<button type="button" class="myex-group-btn' + (gName ? '' : ' none') + '" onclick="changeRecentExerciseGroup(' + idx + ')" title="Change which group this is for"' + (gName ? ' translate="no"' : '') + '>👥 ' + escapeForHtml(gName || 'Set group') + '</button>';
@@ -129,6 +129,7 @@ function renderRecentExercises() {
     // a card: the title (✎ rename, ⋯ more), then 🗑 and View Results
     html +=
       '<div class="recent-exercise-row myex-card' + (setKind ? ' set-row set-' + setKind : '') + '" data-uid="' + escapeForHtml(item.uid || '') + '">' +
+        '<div class="myex-band"' + (gName ? ' data-cloth="' + escapeForHtml(gName) + '"' : '') + ' aria-hidden="true"></div>' +   // the group's own cloth (plain: no group)
         '<div class="myex-card-head">' +
           myexTypeIconHtml(setKind ? (setKind === 'class' ? 'Class' : 'Homework') : item.typeLabel) +
           '<div class="recent-exercise-title"><span class="myex-card-title" translate="no">' + escapeForHtml(item.title) + '</span>' +

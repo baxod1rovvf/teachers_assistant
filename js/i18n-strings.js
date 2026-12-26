@@ -3,6 +3,17 @@
    symbols at either end and without a final "." — see js/i18n.js.
    Loaded only when a language other than English is chosen. */
 window.TA_I18N_ROWS = [
+  /* ---------- the Dashboard's looms (2026-12-26) ---------- */
+  ['Who has done what', 'Kim nimani bajardi', 'Кто что сделал'],
+  ['Every column is a student, every row an exercise. The cloth shows where the work is done', 'Har bir ustun — oʻquvchi, har bir qator — mashq. Bajarilgan joyda mato koʻrinadi', 'Каждый столбец — ученик, каждая строка — упражнение. Ткань видна там, где работа сделана'],
+  ['Most to catch up', 'Eng koʻp qarzi borlar', 'Больше всех отстают'],
+  ['Everyone has finished', 'Hamma tugatdi', 'Все закончили'],
+  ['not done', 'bajarilmagan', 'не сделано'],
+  ['done', 'bajarilgan', 'сделано'],
+  ['Nothing sent to this group yet', 'Bu guruhga hali hech narsa yuborilmagan', 'Этой группе ещё ничего не отправлено'],
+  ['No students in this group yet', 'Bu guruhda hali oʻquvchi yoʻq', 'В этой группе пока нет учеников'],
+  ['Add a group and its students, and their cloth grows here with every exercise they finish', 'Guruh va oʻquvchilarni qoʻshing — ular tugatgan har bir mashq bilan bu yerda ularning matosi toʻqiladi', 'Добавьте группу и учеников — с каждым выполненным упражнением здесь будет расти их ткань'],
+  ['Add a group', 'Guruh qoʻshish', 'Добавить группу'],
   /* ---------- sign-in, sidebar, sections ---------- */
   ['Sign in', 'Kirish', 'Вход'],
   ['Your students, results and exercises stay in your own account', 'Oʻquvchilaringiz, natijalar va mashqlar faqat sizning hisobingizda saqlanadi', 'Ваши ученики, результаты и упражнения хранятся только в вашем аккаунте'],

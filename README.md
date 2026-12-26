@@ -18,7 +18,7 @@ Every page also loads these shared files:
 
 - `css/style.css`: all styles
 - `js/accounts.js`: sign-in, and keeps each teacher's saved data separate
-- `js/lottie.min.js` + `js/animations.js`: the animation library and its animation data
+- `js/lottie.min.js`: the animation library (only the exercise files use it)
 - `js/common.js`: shared code (page switching, toasts and Undo toasts, sounds, students/groups data, exercises list, results storage, lesson schedule and reminders, lesson plans, theme, profile picture, login screen, assistant robot)
 - `js/firebase.js`: live results, points and account sync
 

@@ -667,7 +667,7 @@ function skTableHtml(rows, meta, opts) {
     : cell(r.writing, 'sk-rt-cell');
   const avg = skOverall(rows.map(r => r.overall));
   return '<div class="sk-rt">' +
-    '<div class="sk-rt-head"><div class="sk-rt-brand" translate="no">🧶 loom</div>' +
+    '<div class="sk-rt-head"><div class="sk-rt-brand" translate="no">loom</div>' +
       '<div class="sk-rt-title">🏆 ' + esc(meta.title) + '</div>' +
       '<div class="sk-rt-meta"><span translate="no">👥 ' + esc(meta.group) + '</span><span>📅 ' + esc(meta.date) + '</span></div>' +
       '<div class="sk-rt-chips">' + SK_TABLE_SKILLS.map(k => { const s = skSkill(k); return '<span class="sk-rt-chip sk-rt-' + k + '">' + s.emoji + ' ' + s.label + '</span>'; }).join('') + '</div></div>' +
@@ -763,85 +763,66 @@ async function skDownloadTable() {
     showToast('⚠️ Couldn\'t make the picture in this browser. Try Chrome, or take a screenshot of the table.');
   }
 }
-/* The same table as a PNG (2× for sharp text on phones). Fonts: Fredoka / Nunito when the page has them. */
-const SK_PNG = { page: '#FFF5E1', card: '#FFFFFF', line: '#2B2140', ink: '#2B2140', soft: '#5A4E72', head: '#2B2140', headInk: '#FFF7EC',
-  good: ['#D6F7EA', '#0B6B4B', '#2ED3A0'], mid: ['#FFF1C2', '#7A5600', '#FFD23F'], low: ['#FFE0E0', '#A31F1F', '#FF6B6B'],
-  chips: { listening: '#4D9BFF', reading: '#2ED3A0', writing: '#FF9F43' }, avatars: ['#4D9BFF', '#22C3D6', '#A97BFF', '#FF9F43', '#FF7AC6', '#2ED3A0', '#FF6B6B', '#FFD23F'] };
+/* The same table as a PNG (2× for sharp text on phones), with the group's own cloth on top. */
+const SK_PNG = { page: '#F3F6F3', ink: '#2B1423', soft: '#4F3B48', faint: '#675460', rule: '#D7CED3', wine: '#761542',
+  good: ['#D2F1DF', '#006948'], mid: ['#FCEABE', '#8A5600'], low: ['#FFE4E1', '#BA1F1C'] };
 async function skDrawTablePng(rows, meta) {
-  const has = f => { try { return document.fonts && document.fonts.check(f); } catch (e) { return false; } };
-  try { if (document.fonts && document.fonts.load) await Promise.race([Promise.all([document.fonts.load('700 20px Fredoka'), document.fonts.load('700 16px Nunito')]), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* offline */ }
-  const HEAD_F = has('700 20px Fredoka') ? 'Fredoka, sans-serif' : 'sans-serif';
-  const BODY_F = has('700 16px Nunito') ? 'Nunito, sans-serif' : 'sans-serif';
-  const W = 960, PAD = 28, HEAD_H = 168, COLS_H = 40, ROW_H = 78, FOOT_H = 64;
-  const H = PAD + HEAD_H + 16 + COLS_H + rows.length * ROW_H + FOOT_H + PAD;
+  try { if (document.fonts && document.fonts.load) await Promise.race([Promise.all([document.fonts.load('750 30px Piazzolla'), document.fonts.load('600 16px "Golos Text"'), document.fonts.load('600 16px "Loom Icons"', '🎧📖✍⏳')]), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* offline */ }
+  const HEAD_F = '"Loom Icons", Piazzolla, Georgia, serif', BODY_F = '"Loom Icons", "Golos Text", sans-serif';
+  const cloth = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = taCloth(meta.group, 120); });
+  const W = 960, PAD = 40, BAND = 72, HEAD_H = 128, COLS_H = 40, ROW_H = 62, FOOT_H = 64;
+  const H = BAND + HEAD_H + COLS_H + rows.length * ROW_H + FOOT_H + 16;
   const S = 2, cv = document.createElement('canvas');
   cv.width = W * S; cv.height = H * S;
   const x = cv.getContext('2d');
   x.scale(S, S);
-  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
   const text = (t, X, Y, font, color, align) => { x.font = font; x.fillStyle = color; x.textAlign = align || 'left'; x.textBaseline = 'middle'; x.fillText(t, X, Y); };
   const fit = (t, font, max) => { x.font = font; if (x.measureText(t).width <= max) return t; while (t.length > 1 && x.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
-  // page + card with a hard shadow
+  const line = (Y, color, w) => { x.strokeStyle = color; x.lineWidth = w; x.beginPath(); x.moveTo(PAD, Y); x.lineTo(W - PAD, Y); x.stroke(); };
   x.fillStyle = SK_PNG.page; x.fillRect(0, 0, W, H);
-  const cardX = PAD, cardY = PAD, cardW = W - 2 * PAD, cardH = H - 2 * PAD;
-  rr(cardX, cardY + 6, cardW, cardH, 22); x.fillStyle = SK_PNG.line; x.fill();
-  rr(cardX, cardY, cardW, cardH, 22); x.fillStyle = SK_PNG.card; x.fill(); x.lineWidth = 3; x.strokeStyle = SK_PNG.line; x.stroke();
-  // header
-  x.save(); rr(cardX, cardY, cardW, cardH, 22); x.clip(); x.fillStyle = SK_PNG.head; x.fillRect(cardX, cardY, cardW, HEAD_H); x.restore();
-  rr(cardX, cardY, cardW, cardH, 22); x.lineWidth = 3; x.strokeStyle = SK_PNG.line; x.stroke();
-  const hx = cardX + 28;
-  text('loom', hx, cardY + 30, '700 18px ' + HEAD_F, '#FFD23F');
-  text('🏆 ' + meta.title, hx, cardY + 66, '700 30px ' + HEAD_F, SK_PNG.headInk);
-  text(meta.group + '  ·  ' + meta.date, hx, cardY + 102, '700 17px ' + BODY_F, '#D8CDEB');
-  let cx = hx;
-  SK_TABLE_SKILLS.forEach(k => {
-    const s = skSkill(k), label = s.emoji + ' ' + s.label;
-    x.font = '700 15px ' + BODY_F;
-    const w = x.measureText(label).width + 26;
-    rr(cx, cardY + 122, w, 30, 15); x.fillStyle = SK_PNG.chips[k]; x.fill();
-    text(label, cx + 13, cardY + 137, '700 15px ' + BODY_F, SK_PNG.line);
-    cx += w + 10;
-  });
+  // the cloth, its figures in the middle of the band
+  if (cloth) {
+    x.save(); x.beginPath(); x.rect(0, 0, W, BAND); x.clip(); x.imageSmoothingEnabled = false;
+    const ch = cloth.height;
+    for (let X = 0; X < W; X += 120) for (let Y = (BAND - ch) / 2 - ch; Y < BAND; Y += ch) if (Y + ch > 0) x.drawImage(cloth, X, Y);
+    x.restore(); x.imageSmoothingEnabled = true;
+  }
+  text(fit(meta.title, '750 34px ' + HEAD_F, W - 2 * PAD - 100), PAD, BAND + 48, '750 34px ' + HEAD_F, SK_PNG.ink);
+  text('loom', W - PAD, BAND + 48, '850 26px ' + HEAD_F, SK_PNG.ink, 'right');
+  text(meta.group + '  ·  ' + meta.date, PAD, BAND + 88, '500 17px ' + BODY_F, SK_PNG.soft);
   // columns
-  const colX = { place: cardX + 26, avatar: cardX + 74, name: cardX + 120 };
-  const cellW = 116, ovW = 124, gap = 12;
-  const ovX = cardX + cardW - 24 - ovW;
-  const skX = SK_TABLE_SKILLS.map((k, i) => ovX - gap - (SK_TABLE_SKILLS.length - i) * (cellW + gap) + gap);
-  let y = cardY + HEAD_H + 16;
-  const colFont = '700 14px ' + BODY_F;
-  text('#', colX.place + 14, y + COLS_H / 2, colFont, SK_PNG.soft, 'center');
+  const colX = { place: PAD + 4, name: PAD + 48 }, cellW = 122, ovW = 126, gap = 8;
+  const ovX = W - PAD - ovW;
+  const skX = SK_TABLE_SKILLS.map((k, i) => ovX - (SK_TABLE_SKILLS.length - i) * (cellW + gap));
+  let y = BAND + HEAD_H;
+  const colFont = '600 14px ' + BODY_F;
   text('Student', colX.name, y + COLS_H / 2, colFont, SK_PNG.soft);
-  SK_TABLE_SKILLS.forEach((k, i) => text(skSkill(k).emoji + ' ' + skSkill(k).label, skX[i] + cellW / 2, y + COLS_H / 2, colFont, SK_PNG.soft, 'center'));
+  SK_TABLE_SKILLS.forEach((k, i) => text(skSkill(k).label, skX[i] + cellW / 2, y + COLS_H / 2, colFont, SK_PNG.soft, 'center'));
   text('Overall', ovX + ovW / 2, y + COLS_H / 2, colFont, SK_PNG.soft, 'center');
   y += COLS_H;
+  line(y, SK_PNG.ink, 1.5);
   const drawCell = (v, X, w, sub, strong) => {
-    const cy = y + 7, h = ROW_H - 18;
-    if (!v) { rr(X, cy, w, h, 14); x.fillStyle = '#F4EEE2'; x.fill(); text('—', X + w / 2, cy + h / 2, '700 22px ' + HEAD_F, '#A99CC4', 'center'); return; }
-    if (v.pending) { rr(X, cy, w, h, 14); x.fillStyle = '#F4EEE2'; x.fill(); text('⏳', X + w / 2, cy + h / 2 - 9, '700 24px ' + HEAD_F, '#A99CC4', 'center'); text(sub, X + w / 2, cy + h / 2 + 16, '700 13px ' + BODY_F, '#A99CC4', 'center'); return; }
+    const cy = y + 5, h = ROW_H - 10, mid = y + ROW_H / 2;
+    if (!v) { text('—', X + w / 2, mid, '500 18px ' + BODY_F, SK_PNG.faint, 'center'); return; }
+    if (v.pending) { text('⏳', X + w / 2, mid - (sub ? 8 : 0), '500 20px ' + BODY_F, SK_PNG.faint, 'center'); if (sub) text(sub, X + w / 2, mid + 14, '500 13px ' + BODY_F, SK_PNG.faint, 'center'); return; }
     const c = SK_PNG[skBandColour(v.band)];
-    if (strong) { rr(X, cy + 3, w, h, 14); x.fillStyle = SK_PNG.line; x.fill(); }
-    rr(X, cy, w, h, 14); x.fillStyle = c[0]; x.fill(); x.lineWidth = 2; x.strokeStyle = strong ? SK_PNG.line : c[2]; x.stroke();
-    text(String(v.band), X + w / 2, cy + h / 2 - 9, '700 26px ' + HEAD_F, c[1], 'center');
-    text(sub, X + w / 2, cy + h / 2 + 16, '700 13px ' + BODY_F, c[1], 'center');
+    x.fillStyle = strong ? c[1] : c[0]; x.fillRect(X, cy, w, h);
+    const col = strong ? '#FBF4F6' : c[1];
+    text(String(v.band), X + w / 2, mid - (sub ? 8 : 0), '750 25px ' + HEAD_F, col, 'center');
+    if (sub) text(sub, X + w / 2, mid + 14, '500 13px ' + BODY_F, col, 'center');
   };
-  rows.forEach((r, i) => {
-    if (i % 2 === 1) { x.fillStyle = '#FFF9EE'; x.fillRect(cardX + 2, y, cardW - 4, ROW_H); }
-    x.strokeStyle = '#EFE6D6'; x.lineWidth = 1; x.beginPath(); x.moveTo(cardX + 16, y); x.lineTo(cardX + cardW - 16, y); x.stroke();
+  rows.forEach(r => {
     const mid = y + ROW_H / 2;
-    text(skPlaceText(r.place), colX.place + 14, mid, (r.place <= 3 ? '26px ' : '700 20px ') + HEAD_F, SK_PNG.ink, 'center');
-    let h = 0; for (let k = 0; k < r.name.length; k++) h = (h * 31 + r.name.charCodeAt(k)) >>> 0;
-    x.beginPath(); x.arc(colX.avatar + 19, mid, 19, 0, Math.PI * 2); x.fillStyle = SK_PNG.avatars[h % SK_PNG.avatars.length]; x.fill();
-    x.lineWidth = 2; x.strokeStyle = SK_PNG.line; x.stroke();
-    text(initialsForName(r.name), colX.avatar + 19, mid + 1, '700 14px ' + HEAD_F, SK_PNG.line, 'center');
-    text(fit(r.name, '700 18px ' + BODY_F, skX[0] - colX.name - 12), colX.name, mid, '700 18px ' + BODY_F, SK_PNG.ink);
+    text(String(r.place), colX.place, mid, (r.place <= 3 ? '800 26px ' : '600 18px ') + HEAD_F, r.place <= 3 ? SK_PNG.wine : SK_PNG.soft);
+    text(fit(r.name, '600 18px ' + BODY_F, skX[0] - colX.name - 12), colX.name, mid, '600 18px ' + BODY_F, SK_PNG.ink);
     SK_TABLE_SKILLS.forEach((k, j) => drawCell(r[k], skX[j], cellW, r[k] ? r[k].raw : ''));
     drawCell(r.overallPending ? { pending: true } : r.overall === null ? null : { band: r.overall }, ovX, ovW, r.cefr, true);
     y += ROW_H;
+    line(y, SK_PNG.rule, 1);
   });
   // footer
-  x.strokeStyle = SK_PNG.line; x.lineWidth = 2; x.beginPath(); x.moveTo(cardX + 16, y + 4); x.lineTo(cardX + cardW - 16, y + 4); x.stroke();
   const avg = skOverall(rows.map(r => r.overall));
-  text('Group average: ' + (avg === null ? '—' : avg) + '  ·  ' + rows.length + (rows.length === 1 ? ' student' : ' students'), cardX + 28, y + FOOT_H / 2 + 2, '700 18px ' + HEAD_F, SK_PNG.ink);
+  text('Group average: ' + (avg === null ? '—' : avg) + '  ·  ' + rows.length + (rows.length === 1 ? ' student' : ' students'), PAD, y + FOOT_H / 2 + 2, '600 18px ' + BODY_F, SK_PNG.ink);
   return new Promise((resolve, reject) => cv.toBlob(b => b ? resolve(b) : reject(new Error('no picture')), 'image/png'));
 }
 window.skDrawTablePng = skDrawTablePng;

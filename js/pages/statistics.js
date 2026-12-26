@@ -45,9 +45,9 @@ function renderDashboard() {
     'EnglishContent': 'English Content'
   };
   const colors = {
-    'Word Order': '#4f7df3', 'Make a Word': '#14b8a6', 'Flashcard': '#f97316',
-    'Pronunciation': '#22c55e', 'Spelling': '#8b7bf7', 'Can Knockdown': '#f03a52', 'Car Game': '#e0a526', 'Rocket Game': '#5b7cfa', 'Maze': '#c9a35a', 'Test': '#ef5f74',
-    'Sentences': '#4f9de0', 'BilingualReader': '#2f6fd6', 'EnglishContent': '#e14e4e', 'Dictation': '#8b5cf6'
+    'Word Order': 'var(--indigo)', 'Make a Word': 'var(--teal)', 'Flashcard': 'var(--clay)',
+    'Pronunciation': 'var(--emerald)', 'Spelling': 'var(--plum)', 'Can Knockdown': 'var(--madder)', 'Car Game': 'var(--amber)', 'Rocket Game': 'var(--indigo)', 'Maze': 'var(--clay)', 'Test': 'var(--rose)',
+    'Sentences': 'var(--teal)', 'BilingualReader': 'var(--indigo)', 'EnglishContent': 'var(--madder)', 'Dictation': 'var(--wine)'
   };
   const dayLabel = i => i === DAYS - 1 ? 'Today' : i === DAYS - 2 ? 'Yesterday' : dayStart(i).toLocaleDateString(undefined, { weekday: 'short' });
   const dayLong = i => dayStart(i).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
@@ -64,14 +64,12 @@ function renderDashboard() {
     const solid = pts.slice(0, DAYS - 1).map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
     const area = 'M' + pts[0][0] + ',' + bottom + ' ' + pts.map(p => 'L' + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + ' L' + pts[DAYS - 1][0] + ',' + bottom + ' Z';
     const avg = days.reduce((a, b) => a + b, 0) / DAYS;
-    const gid = 'scfill-' + type.replace(/[^a-z0-9]/gi, '');
-    let svg = '<svg class="sc-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escapeForHtml((displayLabels[type] || type) + ': ' + days.join(', ') + ' in the last 7 days') + '">' +
-      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + color + '" stop-opacity="0.28"/><stop offset="1" stop-color="' + color + '" stop-opacity="0.03"/></linearGradient></defs>';
+    let svg = '<svg class="sc-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escapeForHtml((displayLabels[type] || type) + ': ' + days.join(', ') + ' in the last 7 days') + '">';
     for (let g = 0; g <= 2; g++) {
       const y = padT + plotH * g / 2;
       svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--border)" stroke-width="1"/>';
     }
-    svg += '<path d="' + area + '" fill="url(#' + gid + ')"/>';
+    svg += '<path d="' + area + '" fill="' + color + '" fill-opacity=".12"/>';
     if (avg > 0) svg += '<line class="sc-avg" x1="' + padL + '" y1="' + yAt(avg).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yAt(avg).toFixed(1) + '" stroke="var(--ink-faint)" stroke-width="1" stroke-dasharray="3 4"><title>Average: ' + (Math.round(avg * 10) / 10) + ' a day</title></line>';
     svg += '<path d="' + solid + '" fill="none" stroke="' + color + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
     // today isn't over yet: its piece of the line is dashed (the "tail")
@@ -82,8 +80,8 @@ function renderDashboard() {
         '<rect x="' + (p[0] - half).toFixed(1) + '" y="0" width="' + (half * 2).toFixed(1) + '" height="' + H + '" fill="transparent"/>' +
         '<line class="sc-hover" x1="' + p[0].toFixed(1) + '" y1="' + padT + '" x2="' + p[0].toFixed(1) + '" y2="' + bottom + '" stroke="var(--ink-faint)" stroke-width="1"/>' +
         '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (i === DAYS - 1 ? 6 : 4.5) + '" fill="' + color + '" stroke="var(--surface)" stroke-width="2"/>' +
-        '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] - 12).toFixed(1) + '" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">' + days[i] + '</text>' +
-        '<text x="' + p[0].toFixed(1) + '" y="' + (H - 10) + '" text-anchor="' + (i === 0 ? 'start' : i === DAYS - 1 ? 'end' : 'middle') + '" font-size="13" font-weight="' + (i === DAYS - 1 ? 800 : 600) + '" fill="' + (i === DAYS - 1 ? 'var(--ink)' : 'var(--ink-faint)') + '">' + escapeForHtml(dayLabel(i)) + '</text>' +
+        '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] - 12).toFixed(1) + '" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">' + days[i] + '</text>' +
+        '<text x="' + p[0].toFixed(1) + '" y="' + (H - 10) + '" text-anchor="' + (i === 0 ? 'start' : i === DAYS - 1 ? 'end' : 'middle') + '" font-size="13" font-weight="' + (i === DAYS - 1 ? 700 : 500) + '" fill="' + (i === DAYS - 1 ? 'var(--ink)' : 'var(--ink-faint)') + '">' + escapeForHtml(dayLabel(i)) + '</text>' +
         '<title>' + escapeForHtml(dayLong(i) + ': ' + days[i] + (days[i] === 1 ? ' time' : ' times')) + '</title>' +
       '</g>';
     });

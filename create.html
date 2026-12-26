@@ -5,31 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Create — Loom</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#101116">
+<meta name="theme-color" content="#FBBB28">
 <link rel="icon" href="images/app/favicon-ta-64.png" type="image/png">
 <link rel="apple-touch-icon" href="images/app/icon-ta-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Loom">
 <!-- Shared by every page: accounts must load first (it scopes this browser's storage to the signed-in teacher). -->
-<script src="js/accounts.js?v=20261218c"></script>
-<script src="js/i18n.js?v=20261218c"></script>
-<script src="js/sync.js?v=20261218c"></script>
-<script src="js/lottie.min.js?v=20261218c"></script>
-<link rel="stylesheet" href="css/style.css?v=20261218c">
-<link rel="stylesheet" href="css/icons.css?v=20261218c">
+<script src="js/accounts.js?v=20261226a"></script>
+<script src="js/i18n.js?v=20261226a"></script>
+<script src="js/sync.js?v=20261226a"></script>
+<link rel="stylesheet" href="css/tokens.css?v=20261226a">
+<link rel="stylesheet" href="css/style.css?v=20261226a">
+<link rel="stylesheet" href="css/icons.css?v=20261226a">
+<link rel="stylesheet" href="css/loom.css?v=20261226a">
+<script src="js/cloth.js?v=20261226a"></script>
 </head>
 <body>
 
 <div class="welcome-splash" id="welcomeSplashOverlay">
-  <div class="welcome-splash-anim" id="welcomeSplashAnim">👋</div>
   <div class="login-center">
     <div class="login-stage">
-      <div class="login-stage-visual">
-        <div class="login-stage-anim" id="loginStageAnim">🔐</div>
-      </div>
+      <div class="login-stage-visual" id="loginCloth" aria-hidden="true"></div>
       <div class="login-stage-form">
         <form class="login-card" id="taLoginForm" onsubmit="taSubmitLogin(event)" novalidate>
-          <div class="login-brand" translate="no"><span class="brand-tile"><img src="images/app/logo-mark.png" alt=""></span><span class="brand-name"><b>loom</b></span></div>
+          <div class="login-brand" translate="no"><span class="brand-name"><b>loom</b></span></div>
           <h2>Sign in</h2>
           <p class="login-sub">Your students, results and exercises stay in your own account.</p>
           <label class="login-field"><span>Login</span>
@@ -85,12 +84,12 @@
   <!-- ================= CREATE PICKER ================= -->
   <div class="panel" id="panel-createpicker">
     <div class="card-head">
-      <h2><span class="section-heading-anim" id="createHeadingAnim">➕</span> Create</h2>
+      <h2>Create</h2>
       <p>Pick an exercise type to get started, or merge a few together below.</p>
     </div>
 
     <div class="picker-section">
-      <div class="picker-section-title"><i class="lc lc-check" aria-hidden="true"></i> Ready to use</div>
+      <div class="picker-section-title">Ready to use</div>
       <div class="picker-grid">
         <button class="picker-card" type="button" onclick="switchTo('flashcard')">
           <span class="exercise-badge picker-icon picker-icon-flashcard" aria-hidden="true"></span>
@@ -156,7 +155,7 @@
     </div>
 
     <div class="picker-section">
-      <div class="picker-section-title"><i class="lc lc-clock" aria-hidden="true"></i> In process...</div>
+      <div class="picker-section-title">In process...</div>
       <div class="picker-grid">
         <button class="picker-card" type="button" onclick="switchTo('presentation')">
           <span class="exercise-badge picker-icon picker-icon-presentation" aria-hidden="true"></span>
@@ -170,7 +169,7 @@
     </div>
 
     <div class="picker-section">
-      <div class="picker-section-title"><i class="lc lc-backpack" aria-hidden="true"></i> Homework &amp; Class</div>
+      <div class="picker-section-title">Homework &amp; Class</div>
       <p class="picker-section-sub">Combine exercises you've already created into one file students work through in order, entering their ID and code only once. Selected exercises move here from My Exercises — they don't stay listed separately.</p>
       <div class="picker-grid">
         <button class="picker-card" type="button" onclick="openHwcBuilder('homework')">
@@ -185,7 +184,7 @@
     </div>
 
     <div class="picker-section">
-      <div class="picker-section-title"><i class="lc lc-graduation-cap" aria-hidden="true"></i> IELTS</div>
+      <div class="picker-section-title">IELTS</div>
       <p class="picker-section-sub">Full IELTS-style tests — Listening, Reading, Writing, and Speaking. These are separate from your other exercises: they don't affect Statistics or Points, and their results are tracked on their own.</p>
       <div class="picker-grid">
         <button class="picker-card" type="button" onclick="switchTo('ielts-listening')">
@@ -212,7 +211,7 @@
   <div class="panel" id="panel-ielts-listening">
     <div class="card-head" style="display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap;">
       <div>
-        <h2>🎧 IELTS Listening</h2>
+        <h2>IELTS Listening</h2>
       </div>
       <button class="mini-btn" type="button" onclick="switchTo('createpicker')">← Back to Create</button>
     </div>
@@ -244,7 +243,7 @@
   <div class="panel" id="panel-ielts-reading">
     <div class="card-head" style="display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap;">
       <div>
-        <h2>📖 IELTS Reading</h2>
+        <h2>IELTS Reading</h2>
       </div>
       <button class="mini-btn" type="button" onclick="switchTo('createpicker')">← Back to Create</button>
     </div>
@@ -276,7 +275,7 @@
   <div class="panel" id="panel-ielts-writing">
     <div class="card-head" style="display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap;">
       <div>
-        <h2>✍️ IELTS Writing</h2>
+        <h2>IELTS Writing</h2>
       </div>
       <button class="mini-btn" type="button" onclick="switchTo('createpicker')">← Back to Create</button>
     </div>
@@ -331,7 +330,7 @@
   <div class="panel" id="panel-ielts-speaking">
     <div class="card-head" style="display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap;">
       <div>
-        <h2>🗣️ IELTS Speaking</h2>
+        <h2>IELTS Speaking</h2>
         <p>Not designed yet — let me know what you'd like this to do.</p>
       </div>
       <button class="mini-btn" type="button" onclick="switchTo('createpicker')">← Back to Create</button>
@@ -346,7 +345,7 @@
   <div class="panel" id="panel-hwcbuilder">
     <div class="card-head" style="display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap;">
       <div>
-        <h2 id="hwcBuilderTitle">📚 Homework</h2>
+        <h2 id="hwcBuilderTitle">Homework</h2>
         <p id="hwcBuilderSub">Choose the exercise type for round <span id="hwcRoundNum">1</span>. Once it's ready, you can either finish here or add another exercise to make a multi-part set.</p>
       </div>
       <button class="mini-btn" type="button" onclick="cancelHwcBuilder()">← Back to Create</button>
@@ -358,7 +357,7 @@
   <div class="panel" id="panel-hwcround">
     <div class="card-head" style="display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap;">
       <div>
-        <h2>📚 Round <span id="hwcRoundHostNum">1</span></h2>
+        <h2>Round <span id="hwcRoundHostNum">1</span></h2>
         <p>Fill this exercise in below, then choose what happens next.</p>
       </div>
       <button class="mini-btn" type="button" onclick="cancelHwcBuilder()">← Back to Create</button>
@@ -381,7 +380,7 @@
   <div class="panel" id="panel-wordorder">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>🔤 Word Order</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Word Order</h2></div>
       </div>
 
       <div class="builder-grid">
@@ -440,7 +439,7 @@
   <div class="panel" id="panel-makeaword">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>🧩 Make a Word</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Make a Word</h2></div>
       </div>
 
       <div class="builder-grid">
@@ -499,7 +498,7 @@
   <div class="panel" id="panel-flashcard">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>🗂️ Flashcard</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Flashcard</h2></div>
       </div>
 
       <div class="builder-grid">
@@ -611,7 +610,7 @@
   <div class="panel" id="panel-presentation">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>🎬 Presentation</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Presentation</h2></div>
       </div>
 
       <div class="title-field">
@@ -684,7 +683,7 @@
   <div class="panel" id="panel-pronunciation">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>🗣️ Pronunciation</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Pronunciation</h2></div>
       </div>
 
       <div class="builder-grid">
@@ -788,7 +787,7 @@
   <div class="panel" id="panel-spelling">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>🔤 Spelling</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Spelling</h2></div>
       </div>
 
       <div class="builder-grid">
@@ -853,7 +852,7 @@
   <div class="panel" id="panel-canknock">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>🥫 Can Knockdown</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Can Knockdown</h2></div>
       </div>
 
       <div class="builder-grid">
@@ -930,7 +929,7 @@
   <div class="panel" id="panel-rocket">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>🚀 Rocket Game</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Rocket Game</h2></div>
       </div>
 
       <div class="builder-grid">
@@ -1009,7 +1008,7 @@
   <div class="panel" id="panel-maze">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>🌀 Maze</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Maze</h2></div>
       </div>
 
       <div class="builder-grid">
@@ -1062,7 +1061,7 @@
   <div class="panel" id="panel-cargame">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>🚗 Car Game</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Car Game</h2></div>
       </div>
 
       <div class="builder-grid">
@@ -1158,7 +1157,7 @@
   <div class="panel" id="panel-test">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>📝 Test</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Test</h2></div>
       </div>
 
       <div class="builder-grid">
@@ -1237,7 +1236,7 @@
   <div class="panel" id="panel-sentences">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>✍️ Sentences</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Sentences</h2></div>
       </div>
 
       <div class="builder-grid">
@@ -1318,7 +1317,7 @@
   <div class="panel" id="panel-bilingual">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>📖 Bidirectional Language</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Bidirectional Language</h2></div>
         <div class="title-field" style="margin-top:12px; background:rgba(79,157,224,0.08); border-radius:12px; padding:12px 14px;">
           <p style="font-size:0.8rem; color:var(--ink-soft); margin:0;">⚠️ Auto-translation uses a free, unofficial service and isn't guaranteed to always work. You can always edit or type any translation by hand before creating the file.</p>
         </div>
@@ -1383,7 +1382,7 @@
   <div class="panel" id="panel-engcontent">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>🎬 English Content</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>English Content</h2></div>
       </div>
 
       <div class="builder-grid">
@@ -1428,7 +1427,7 @@
   <div class="panel" id="panel-jungle">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>🌴 Jungle</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Jungle</h2></div>
       </div>
 
       <div class="builder-grid">
@@ -1471,7 +1470,7 @@
   <div class="panel" id="panel-bamboozle">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>🎯 Bamboozle</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Bamboozle</h2></div>
       </div>
 
       <div class="builder-grid">
@@ -1528,7 +1527,7 @@
   <div class="panel" id="panel-dictation">
     <div class="card">
       <div class="card-head">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>🎧 Dictation</h2></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;"><h2>Dictation</h2></div>
       </div>
 
       <div class="builder-grid">
@@ -1608,7 +1607,6 @@
 <div class="ai-robot-widget" id="aiRobotWidget" title="Ask the assistant">
   <button type="button" class="ai-robot-anim" id="aiRobotAnim" aria-label="Ask Loom AI" title="Ask Loom AI"><i class="lc lc-bot" aria-hidden="true"></i></button>
   <div class="ai-robot-bubble" id="aiRobotBubble">
-    <div class="ai-robot-bubble-tail"></div>
     <div class="ai-robot-bubble-head">
       <div class="ai-robot-bubble-title"><i class="lc lc-bot" aria-hidden="true"></i> Ask me something</div>
       <button type="button" class="ai-robot-bubble-close" onclick="closeAiRobotBubble()" aria-label="Close" title="Close"><i class="lc lc-x" aria-hidden="true"></i></button>
@@ -1619,7 +1617,7 @@
 
 <div class="wheel-winner-modal" id="sentenceViewModal">
   <div class="wheel-winner-card" style="max-width:560px; width:92vw; text-align:left;">
-    <div id="sentenceViewTitle" style="font-family:'Space Grotesk',sans-serif; font-weight: 700; font-size:1.1rem; margin-bottom:14px;"></div>
+    <div id="sentenceViewTitle" style="font-weight: 700; font-size:1.1rem; margin-bottom:14px;"></div>
     <div id="sentenceViewBody" style="max-height:56vh; overflow-y:auto; display:flex; flex-direction:column; gap:10px;"></div>
     <div style="display:flex; justify-content:flex-end; margin-top:14px;">
       <button class="mini-btn" type="button" onclick="closeSentenceViewModal()">Close</button>
@@ -1643,12 +1641,11 @@
   </div>
 </div>
 
-<script src="js/animations.js?v=20261218c"></script>
-<script src="js/skill-bands.js?v=20261218c"></script>
-<script src="js/common.js?v=20261218c"></script>
-<script src="js/exercise-templates.js?v=20261218c"></script>
-<script src="js/student-theme.js?v=20261218c"></script>
-<script src="js/pages/create.js?v=20261218c"></script>
-<script type="module" src="js/firebase.js?v=20261218c"></script>
+<script src="js/skill-bands.js?v=20261226a"></script>
+<script src="js/common.js?v=20261226a"></script>
+<script src="js/exercise-templates.js?v=20261226a"></script>
+<script src="js/student-theme.js?v=20261226a"></script>
+<script src="js/pages/create.js?v=20261226a"></script>
+<script type="module" src="js/firebase.js?v=20261226a"></script>
 </body>
 </html>

@@ -131,6 +131,7 @@
       if (UZ) return uz[w] ? k + ' ' + uz[w] : null;
       return ru[w] ? k + ' ' + n(k, ru[w][0], ru[w][1], ru[w][2]) : null;
     }],
+    [/^(\d+) of (\d+) done$/, function (m) { return UZ ? m[2] + ' tadan ' + m[1] + ' tasi bajarilgan' : 'сделано ' + m[1] + ' из ' + m[2]; }],
     [/^(\d+) of (\d+)$/, function (m) { return UZ ? m[2] + ' tadan ' + m[1] : m[1] + ' из ' + m[2]; }],
     [/^(\d+) seconds — (.+)$/, function (m) { return UZ ? m[1] + ' soniya — ' + trName(m[2]) : m[1] + ' ' + n(+m[1], 'секунда', 'секунды', 'секунд') + ' — ' + trName(m[2]); }],
     [/^(\d+) — no points$/, function (m) { return UZ ? m[1] + ' — ballsiz' : m[1] + ' — без баллов'; }],

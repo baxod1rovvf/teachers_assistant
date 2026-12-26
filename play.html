@@ -6,21 +6,23 @@
 <title>Exercise</title>
 <style>
   html, body { margin: 0; height: 100%; }
-  body { display: flex; align-items: center; justify-content: center; background: #F5F5FA; color: #14151F;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+  body { display: flex; align-items: center; justify-content: center; background: #F3F6F3; color: #2B1423;
+    font-family: 'Golos Text', 'Segoe UI', system-ui, -apple-system, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
   .box { max-width: 420px; }
-  .spin { width: 42px; height: 42px; margin: 0 auto 16px; border-radius: 50%; border: 4px solid #D9D9EE; border-top-color: #5B54E8; animation: s 0.9s linear infinite; }
-  @keyframes s { to { transform: rotate(360deg); } }
-  h1 { font-size: 1.15rem; margin: 0 0 8px; }
-  p { color: #5A5D72; line-height: 1.5; margin: 0; }
+  .spin { width: 132px; height: 66px; margin: 0 auto 20px; background: #D6DDD4 50% 50% / 132px auto; animation: s 1.1s cubic-bezier(.2, .7, .2, 1) infinite alternate; }
+  @keyframes s { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+  h1 { font: 750 1.5rem/1.2 Piazzolla, Georgia, serif; margin: 0 0 8px; }
+  p { color: #4F3B48; line-height: 1.5; margin: 0; }
 </style>
+<script src="js/cloth.js?v=20261226a"></script>
 </head>
 <body>
 <!-- Opens an exercise the teacher's app put online for 7 days (iPhones can't
      open exercise files, and a phone only lets a page use the microphone when
      it comes from a web address like this one). play.html?x=<exercise id>.
      The records are made by js/firebase.js (taPublishPlay); see CLAUDE.md. -->
-<div class="box" id="box"><div class="spin"></div><h1>Opening the exercise…</h1><p>One moment.</p></div>
+<div class="box" id="box"><div class="spin" data-cloth="loom school" data-cloth-size="132" aria-hidden="true"></div><h1>Opening the exercise…</h1><p>One moment.</p></div>
 <script>
 (function () {
   var box = document.getElementById('box');

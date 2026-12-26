@@ -15,9 +15,9 @@ const CR_GRAMMAR_LEVELS = [['beginner', 'Beginner', true], ['elementary', 'Eleme
   ['intermediate', 'Intermediate', false], ['upperintermediate', 'Upper-Intermediate', false], ['advanced', 'Advanced', false], ['intensive', 'Intensive', false]];
 const CR_DICTATION_LEVELS = [['beginner', 'Beginner'], ['elementary', 'Elementary'], ['preintermediate', 'Pre-intermediate'],
   ['intermediate', 'Intermediate'], ['advanced', 'Upper-intermediate & Advanced']];
-function crItem(href, label, soon) {
+function crItem(href, label, soon, cloth) {
   if (soon) return '<li><span class="cr-item soon" aria-disabled="true"><span class="cr-item-name">' + escapeForHtml(label) + '</span><span class="cr-soon">Soon</span></span></li>';
-  return '<li><a class="cr-item" href="' + escapeForHtml(href) + '" onclick="return crGo(event, this)"><span class="cr-item-name" translate="no">' + escapeForHtml(label) + '</span>' +
+  return '<li><a class="cr-item" href="' + escapeForHtml(href) + '" onclick="return crGo(event, this)">' + (cloth ? '<span class="cr-cloth" data-cloth="' + escapeForHtml(cloth) + '" aria-hidden="true"></span>' : '') + '<span class="cr-item-name" translate="no">' + escapeForHtml(label) + '</span>' +
     '<i class="lc lc-arrow-right" aria-hidden="true"></i></a></li>';
 }
 /* a list item opens its journey in place (Ctrl/⌘-click still opens a new tab) */
@@ -27,21 +27,19 @@ function crGo(e, a) {
   taNavigate(a.getAttribute('href'));
   return false;
 }
-function crCard(key, icon, color, name, items) {
-  return '<section class="cr-card" data-journey="' + key + '" style="--gc:var(' + color + ')">' +
-    '<div class="cr-head"><span class="cr-icon" aria-hidden="true"><i class="lc lc-' + icon + '"></i></span><h3 class="cr-name">' + name + '</h3></div>' +
-    '<ul class="cr-list">' + items + '</ul></section>';
+function crCard(key, name, items) {
+  return '<section class="cr-card" data-journey="' + key + '"><h3 class="cr-name">' + name + '</h3><ul class="cr-list">' + items + '</ul></section>';
 }
 function renderCourseHub() {
   const wrap = document.getElementById('courseHub');
   if (!wrap) return;
   const groups = getStudentGroups();
-  const ielts = groups.length ? groups.map(g => crItem('ieltsjourney.html?group=' + encodeURIComponent(g.id), g.name)).join('')
+  const ielts = groups.length ? groups.map(g => crItem('ieltsjourney.html?group=' + encodeURIComponent(g.id), g.name, false, g.name)).join('')
     : '<li><a class="cr-item cr-empty" href="students.html" onclick="return crGo(event, this)"><span class="cr-item-name">Add a group on the Students page</span><i class="lc lc-arrow-right" aria-hidden="true"></i></a></li>';
   wrap.innerHTML = '<div class="cr-cards">' +
-    crCard('ieltsjourney', 'target', '--c-blue', 'IELTS Journey', ielts) +
-    crCard('grammarjourney', 'book-open', '--c-green', 'Grammar Journey', CR_GRAMMAR_LEVELS.map(([id, n, ready]) => crItem('grammarjourney.html?level=' + id, n, !ready)).join('')) +
-    crCard('dictationjourney', 'pen-line', '--c-orange', 'Dictation Journey', CR_DICTATION_LEVELS.map(([id, n]) => crItem('dictationjourney.html?level=' + id, n)).join('')) +
+    crCard('ieltsjourney', 'IELTS Journey', ielts) +
+    crCard('grammarjourney', 'Grammar Journey', CR_GRAMMAR_LEVELS.map(([id, n, ready]) => crItem('grammarjourney.html?level=' + id, n, !ready)).join('')) +
+    crCard('dictationjourney', 'Dictation Journey', CR_DICTATION_LEVELS.map(([id, n]) => crItem('dictationjourney.html?level=' + id, n)).join('')) +
   '</div>';
 }
 window.addEventListener('storage', e => { if (e.key && /ta_student_groups/.test(e.key) && document.getElementById('courseHub') && document.getElementById('courseHub').getClientRects().length) renderCourseHub(); });
