@@ -60,3 +60,11 @@ test('Settings → Status shows how the app is doing', async ({ page, context })
   await page.evaluate(() => { window.taReportDbError({ code: 'resource-exhausted' }); renderStatusPanel(); });
   await expect(rows.locator('.status-row.bad')).toContainText('limit was reached');
 });
+
+// A manifest's "id" is read from the site's address (baxod1rovvf.github.io), not from the folder: "./" was the same id as the
+// owner's other apps there, and the installed Loom opened "IELTS Daily" instead (2026-12-26).
+test('the installed app has an id of its own on the shared address', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
+  expect(new URL(m.id, 'https://baxod1rovvf.github.io').pathname).toBe('/teachers_assistant/');
+  expect(m.scope).toBe('./');
+});
