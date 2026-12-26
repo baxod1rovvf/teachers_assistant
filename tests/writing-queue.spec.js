@@ -44,8 +44,8 @@ const wcell = (page, name) => page.locator('.sk-rt-row', { hasText: name }).loca
 test('Loom asks the helper about unchecked writings: checked ones get their band, unknown ones go on the waiting list', async ({ page, context }) => {
   const bodies = [], state = { feedback: { sk_WRT555_10001_1: { state: 'done', result: RESULT } } };
   const errors = await openStep(page, context, [writing('sk_WRT555_10001_1', '10001', 'Alice Test'), writing('sk_WRT555_10002_2', '10002', 'Bobur Test')], state, bodies);
-  await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('ta_skills_ai') || '{}')['sk_WRT555_10001_1'] || {}).scores)).toBeTruthy();
-  await expect.poll(() => bodies.find(b => b.job === 'queue' && b.id === 'sk_WRT555_10002_2')).toBeTruthy();
+  await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('ta_skills_ai') || '{}')['sk_WRT555_10001_1'] || {}).scores), { timeout: 15000 }).toBeTruthy();   // Loom asks 5 s after the results arrive
+  await expect.poll(() => bodies.find(b => b.job === 'queue' && b.id === 'sk_WRT555_10002_2'), { timeout: 15000 }).toBeTruthy();
   expect(bodies.find(b => b.job === 'feedback').ids.sort()).toEqual(['sk_WRT555_10001_1', 'sk_WRT555_10002_2']);
   expect(bodies.find(b => b.job === 'queue')).toMatchObject({ text: TEXT, minWords: 80, maxWords: 100 });
   await expect(wcell(page, 'Alice Test')).toContainText('8');
@@ -56,7 +56,7 @@ test('Loom asks the helper about unchecked writings: checked ones get their band
 test('an old writing keeps its old band until the AI\'s arrives', async ({ page, context }) => {
   const bodies = [], state = { feedback: { sk_WRT555_10001_1: { state: 'waiting', tries: 1, lastError: 'busy' } } };
   const errors = await openStep(page, context, [writing('sk_WRT555_10001_1', '10001', 'Alice Test', { band: 5 })], state, bodies);
-  await expect.poll(() => bodies.some(b => b.job === 'feedback')).toBe(true);
+  await expect.poll(() => bodies.some(b => b.job === 'feedback'), { timeout: 15000 }).toBe(true);
   await expect(wcell(page, 'Alice Test')).toContainText('5');
   await expect(wcell(page, 'Alice Test')).not.toContainText('⏳');
   state.feedback.sk_WRT555_10001_1 = { state: 'done', result: Object.assign({}, RESULT, { scores: { grammar: 3, vocabulary: 2, structure: 1.5, task: 1 } }) };
@@ -76,7 +76,7 @@ test('the teacher\'s mark wins over ⏳ and over the AI', async ({ page, context
 test('the writing window: waiting → "⏳ Waiting for the AI check" with tries and reason; Check now → the AI\'s feedback', async ({ page, context }) => {
   const bodies = [], state = { feedback: { sk_WRT555_10002_2: { state: 'waiting', tries: 2, lastError: 'the free limit is used up' } } };
   const errors = await openStep(page, context, [writing('sk_WRT555_10002_2', '10002', 'Bobur Test')], state, bodies);
-  await expect.poll(() => bodies.some(b => b.job === 'feedback')).toBe(true);
+  await expect.poll(() => bodies.some(b => b.job === 'feedback'), { timeout: 15000 }).toBe(true);
   await expect(wcell(page, 'Bobur Test')).toContainText('⏳');
   await wcell(page, 'Bobur Test').click();
   const modal = page.locator('.sk-wv');

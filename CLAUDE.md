@@ -529,24 +529,29 @@ real students' names or results into the repository (it is public).
   `#iwNameInput`), a pink → purple → blue Start button that sinks when pressed, Fredoka (Google Fonts, `@import`; offline: system
   font); slide-deck exercises (Flashcard, Sentences, Spelling, Test…) get the sticker on `.deck-container:has(#slide-welcome.active)`.
   Set screens: plain cream page (no confetti dots since 2026-11-05), 🎉 after the headline.
-- **"Dark studio" design (teacher, 2026-12-26: "redesign the site… use Hallmark… surprise me"; the first try, ikat cloth patterns, was refused;
-  of three pictures the teacher picked number 2)** — replaces every earlier look (playful, Teacher Studio, Mountain Air with the robot picture, the
-  students' light pages; notes below that mention them are history). Night only (`getTheme()` = 'dark'; body class `loom-dark`).
-  **Never bring back**: fabric/ikat patterns, page background pictures, gradients, glows, stickers, card shadows, emoji pictures as icons.
-  **Files**: `css/tokens.css` (the only place with colours, the typeface, corners — page `#0E1412`, words `#EEF5F0`, one lime `#C6F36B` = open / done / press here;
-  the older names `--brand`, `--c-*`, `--surface*` point at them; dark words on any bright colour: `--on-lime`), then `css/style.css` (where things stand), the page's own
-  css, and `css/loom.css` (the look of the teacher's pages, loaded last; its rules are written at its top). Students' and parents' pages (skill.html, results-link.html, agree.html):
-  tokens + `css/student.css` (was skill-air.css); the bands table both use: `css/results-table.css`. Typeface Geologica (OFL, `fonts/`, Latin + Cyrillic).
+- **"The classroom" design (teacher, 2026-12-26; picture 3 of seven)**: see `DESIGN.md` (the direction, with reasons) and the teacher's anti-slop filter https://github.com/miqdadbadjuber/anti-slop.
+  Replaces every earlier look (playful, Teacher Studio, Mountain Air, notes elsewhere that mention them are history). Two tries were **refused the same day: ikat cloth patterns and "Dark studio" (near-black page,
+  one neon lime, line icons, little lit squares: "kinda like AI slop")**. **Never bring back**: dark pages, neon, fabric patterns, dots/squares in the background, page background photos, gradients, glows, stickers,
+  card shadows, pills on everything, em dashes in new texts. One look only (`getTheme()` = 'light'; body class `loom-room`).
+  **Files**: `css/tokens.css` (the only place with colours, typefaces, corners: wall `#BFE0DC`, words `#17323A`, blackboard `--board #1F5A4A`, wood `--wood*`, floor, chalk yellow `--sun #F1B82D` = the main
+  button with dark words `--on-sun`, red only for wrong/delete and the line under the open section; the older names `--brand`, `--c-*`, `--surface*` point at them), then `css/style.css` (where things stand), the page's
+  own css, and `css/loom.css` (the teacher's pages, loaded last; rules at its top). Students' and parents' pages (skill.html, results-link.html, agree.html): tokens + `css/student.css`; the bands table both use:
+  `css/results-table.css`. Typefaces Sofia Sans + Sofia Sans Condensed (`--font-board`: blackboard, desk names, headings; OFL, `fonts/`, Latin + Cyrillic).
   **Icons**: the font `fonts/loom-icons.woff2` ('Loom Icons', first in `--font-text`) draws every interface emoji as a Lucide line icon in the words' colour, so texts keep their emoji
-  characters; made by `tools/make-icon-font.py` (a new emoji: add it to MAP, run the tool, copy the unicode-range it prints into tokens.css). Word pictures the students learn from stay
-  in colour (`.emoji-pic`). **`js/board.js`**: a colour per group (`taGroupColour(name)`, `data-tint="Apex"` sets `--g`; two groups never share one on the teacher's pages while
-  there are ≤ 8) and the board of small squares that light up to spell a word (`data-board="APEX"`, `data-board-rows`/`-cols`; Latin, digits, Cyrillic): the sign-in page spells the login
-  as it is typed (`#loginBoard`, `taLoginBoard`), the students' course page spells the part and, once the ID is recognised, the student's **group** in its colour (`skClassBoard`), the results link
-  and the downloaded results picture (`skDrawTablePng`) spell the group. **Top bar**: words, the open section on a lime pill (`.tb-slip`); phones: icons at the bottom, the open one with its name.
-  **Dashboard**: greeting, a lime block with the next lesson (`renderHeroNext`, `.hero-card.no-next` without lessons), **"Who has done what"** (`renderLooms` in js/pages/main.js: a board per
-  group — a column per student, a row per exercise/course part sent, newest first, lit = done; pointing or tapping names the student, exercise and score; "Most to catch up" under it), Upcoming Lessons.
-  **Exercise files** (`js/student-theme.js`): dark start/finish cards with the LOOM board, lime buttons; `TA_STUDENT_NIGHT_JS` opens every exercise in its own night mode (the student can press ☀️ Day).
-  Files made before keep their old look. The Dashboard lottie, `js/animations.js` and the background pictures are gone. `tests/design.spec.js`.
+  characters; made by `tools/make-icon-font.py` (a new emoji: add it to MAP, run the tool, copy the unicode-range it prints into tokens.css). Word pictures the students learn from stay in colour (`.emoji-pic`).
+  **`js/room.js`** (every page): `taGroupColour(name)` / `data-tint="Apex"` sets `--g` (two groups never share a colour while there are ≤ 8); `.chalkboard[data-board="word"]` writes the word in chalk as large as fits
+  (sign-in: the login as it is typed, `taLoginBoard`; students' pages: the part, then their **group** once the ID is recognised, `skClassBoard`; the results link); `taBooksSvg(list, seed)` draws a stack of books;
+  `taDeskHtml` = the student's own desk after an exercise (a book for each course exercise finished **on that device**, `ta_skill_desk`; only for the student's eyes, a preview keeps nothing).
+  **Every page**: the wall, its title on a small blackboard (`.card-head`), white paper for lists, a strip of floor at the bottom (`.app-shell::after`).
+  **Dashboard = the classroom** (`renderRoom` in js/pages/main.js, `#dashRoom`): one group's room at a time (first the next lesson's group; "Groups" on the right changes it, `roomOpen`); next lessons on the left;
+  the blackboard has the group, its lesson, "Almost empty desks: …" (students missing more than half) and "Teach this group"; **a desk per student, a book per finished exercise** of the 8 newest given to the group
+  (`ROOM_BOOKS`; My Exercises with the group set + IELTS Journey links sent; a set counts when every round is done; one colour per exercise on all desks, `taBookColour`); a tap on a desk (`roomDesk`) lists done/not done with scores.
+  5/6/7 desks in a row by group size; phones 2, or 3 over 12 students (`data-many`). Under it Upcoming Lessons and the four figures.
+  **Exercise files** (`js/student-theme.js`): white start/finish cards with a blackboard strip (`--tas-band`), yellow buttons, day mode. Files made before keep their old look. The results picture
+  (`skDrawTablePng`) has the blackboard on top. `tests/design.spec.js`, `tests/course-look.spec.js`.
+- **Installed app's id (2026-12-26)**: `manifest.webmanifest` `"id"` is read from the site's address (`https://baxod1rovvf.github.io`), not the folder. It was `"./"` = the same id as the teacher's other apps there
+  (IELTS Daily = repo `staff-training-scheme` had it for an hour on 2026-12-16; `3D` "Oila Uchun" still has `"./"`), so the installed Loom opened IELTS Daily. Now `/teachers_assistant/` — **never change it again**; a new app on this
+  address needs its own `/<repo>/`. Installs made before must be removed and installed again (without ticking "also delete data"). `tests/housekeeping.spec.js`.
 - **AI robot (2026-11-07, teacher: "AI robot should be AI completely… user should ask any question")**: the robot is a chat (`renderAiRobotChat`,
   `aiRobotAsk` in common.js): a greeting, two of the section's questions as chips, a box + Send. Questions go to `TA_AI_URL` (`https://loom-ai.toxiraxii010.workers.dev`, the teacher's worker, set 2026-11-08) — a
   Cloudflare Worker (`tools/ai-worker.js`; **Google Gemini's free plan since 2026-11-08** — teacher chose free over Claude — model
@@ -861,7 +866,7 @@ writing's band goes in "Other result". Results for writing: `viewSkillWriting` (
   (the container is switched off when the chat is idle, which stops `make-dictation-audio.py`; restart it with the ids still missing — finished clips are cached;
   while recording, pause the recorder during tests, or the "`recorded` matches" test races a file that appears half-way).
   **Look (teacher, 2026-11-20 — a mock-up)**: "SENTENCE **1 of 7**" (orange) + a dot per sentence (done/now orange), an orange ✓ in Check;
-  a right sentence = a cream → green banner with a round green ✓ and the sentence (`.dc-right`, `.dc-tick`; no "Right!" text). css/skill-air.css.
+  a right sentence = a cream → green banner with a round green ✓ and the sentence (`.dc-right`, `.dc-tick`; no "Right!" text). css/student.css.
   **"Recording…" guard**: `tools/build-dictations.js` writes `recorded: true|false` per item from `audio/dictation/dN.mp3` existing (the whole passage — the recording tool writes it last).
   An unrecorded item shows "🎙 Recording…" (muted) instead of ▶ Play / ▶️ Try / 🔗 Copy link, its level card counts only recorded ones ("12 ready · 20 dictations"), and its
   student link says "🎙 This dictation isn't ready yet — ask your teacher." **After recording more: run the build tool, `npm run stamp`, commit audio + data.**

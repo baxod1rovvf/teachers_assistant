@@ -1042,10 +1042,18 @@ test.describe('course page', () => {
     await expect(focus).toHaveAttribute('data-step', 'e2');
     await expect(focus).toContainText('Teach this step');
     await expect(focus.locator('.sk-node')).toBeInViewport();
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
-    // the singled-out step is bigger than the others
-    const h = await page.evaluate(() => [document.querySelector('.sk-row.focus .sk-node').getBoundingClientRect().height, document.querySelector('.sk-row[data-step="e3"] .sk-node').getBoundingClientRect().height]);
-    expect(h[0]).toBeGreaterThan(h[1]);
+    // a phone has one long column (a computer has two, with Step 11 at the top): there the page scrolls down to the step
+    const wide = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 8000 }).toBeGreaterThan(300);
+    await expect(focus.locator('.sk-node')).toBeInViewport();
+    await page.setViewportSize(wide);
+    await page.reload();
+    await expect(focus).toContainText('Teach this step');
+    // the singled-out step is a piece of the blackboard; the others lie on the white paper
+    const colour = await page.evaluate(() => ['.sk-row.focus', '.sk-row[data-step="e3"]'].map(s => getComputedStyle(document.querySelector(s)).backgroundColor));
+    expect(colour).toEqual(['rgb(31, 90, 74)', 'rgba(0, 0, 0, 0)']);
     // Steps 1–10 are skipped for Apex: grey, Step 1 still opens
     await expect(page.locator('.sk-row.skipped')).toHaveCount(10);
     await expect(page.locator('.sk-row[data-step="b1"]')).toContainText('Skipped');

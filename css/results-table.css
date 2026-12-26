@@ -3,9 +3,9 @@
 .sk-rt { --rt-line: var(--ink); --rt-ink: var(--ink); --rt-soft: var(--ink-2); color: var(--rt-ink); background: var(--sheet); border: 1px solid var(--rt-line);
   border-radius: var(--r-2); box-shadow: none; overflow: hidden; }
 .sk-rt-head { background: var(--ink); color: var(--paper-2); padding: 16px 22px 18px; display: flex; flex-direction: column; gap: 6px; }
-.sk-rt-brand { font-weight: 700; color: var(--lime); font-size: .95rem; }
+.sk-rt-brand { font-weight: 700; color: var(--board); font-size: .95rem; }
 .sk-rt-title { font-weight: 700; font-size: 1.6rem; line-height: 1.2; overflow-wrap: anywhere; }
-.sk-rt-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--lime-soft); font-weight: 700; }
+.sk-rt-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--board-soft); font-weight: 700; }
 .sk-rt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .sk-rt-chip { padding: 4px 12px; border-radius: var(--r); font-weight: 700; font-size: .85rem; color: var(--ink); border: 1px solid var(--indigo); }
 .sk-rt-chip.sk-rt-listening { background: var(--indigo); } .sk-rt-chip.sk-rt-reading { background: var(--emerald); } .sk-rt-chip.sk-rt-writing { background: var(--sun); }
@@ -18,7 +18,7 @@
 .sk-rt-row:nth-child(odd) { background: var(--rule-2); }
 .sk-rt-place { text-align: center; font-weight: 700; font-size: 1.15rem; }
 .sk-rt-place.medal { font-size: 1.6rem; }
-.sk-rt-row .res-avatar { width: 38px; height: 38px; color: var(--on-lime); }
+.sk-rt-row .res-avatar { width: 38px; height: 38px; color: var(--on-board); }
 .sk-rt-name { font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
 .sk-rt-cell, .sk-rt-overall { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; border-radius: var(--r);
   border: 1px solid transparent; line-height: 1.1; }

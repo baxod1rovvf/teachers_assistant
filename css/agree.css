@@ -1,5 +1,4 @@
-/* The parents' agreement page (agree.html, js/agree.js, 2026-12-17), on top of css/skill-air.css — the students' light
-   "Mountain Air" look: frosted cards, dark pill buttons. Phone first. The language switch, the step dots, the numbered rules,
+/* The parents' agreement page (agree.html, js/agree.js, 2026-12-17), on top of css/student.css. Phone first. The language switch, the step dots, the numbered rules,
    the signature pad and the camera circle. */
 #skBody .ag-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 #skBody .ag-banner { margin: 0 auto 0 0; padding: 6px 14px; border-radius: var(--r); background: var(--sun-soft); color: var(--amber);

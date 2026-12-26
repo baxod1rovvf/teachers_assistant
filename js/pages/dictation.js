@@ -147,7 +147,7 @@ function dcItemBtns(d) {
   return dcPlayBtn(d) +
     '<button type="button" class="mini-btn" onclick="dcTranscript(' + jsAttr(d.id) + ')">📄 Transcript</button>' +
     '<button type="button" class="mini-btn" onclick="dcTry(' + jsAttr(d.id) + ')">▶️ Try</button>' +
-    '<button type="button" class="mini-btn solid" onclick="dcCopyLink(' + jsAttr(d.id) + ')">🔗 Copy link</button>';
+    '<button type="button" class="mini-btn" onclick="dcCopyLink(' + jsAttr(d.id) + ')">🔗 Copy link</button>';
 }
 function dcLevelHtml(lv) {
   const links = dcLinks(), map = skResultsMap(lv.items.map(d => dcCode(d.id, links)));   // one reading for every row

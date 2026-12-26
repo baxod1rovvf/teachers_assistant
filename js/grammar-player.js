@@ -286,6 +286,7 @@
     const cheer = pct >= 0.8 ? '🌟 Excellent work!' : pct >= 0.6 ? '👏 Well done!' : pct >= 0.4 ? '💪 Good try — keep going!' : '🌱 Keep practising — you can do it!';
     S.root.querySelector('#grActions').innerHTML = `<div class="sk-result">
       <div class="sk-score gr-score"><span class="sk-score-n">${correct}/${total}</span><span class="sk-score-t">${cheer}</span></div>
+      ${first && window.skDeskHtml ? window.skDeskHtml() : ''}
       ${first || (S.first && !S.firstSent) ? '<div class="sk-send" id="grSend" role="status"></div>' : ''}
       ${!first ? '<p class="gr-note">Practice only — this try was not sent.</p>' : ''}
       <div class="sk-actions gr-again"><button type="button" class="sk-btn sk-btn-ghost" id="grRetake">🔁 Try the test again</button>

@@ -4,23 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rozilik — Loom</title>
-<meta name="theme-color" content="#0E1412">
+<meta name="theme-color" content="#BFE0DC">
 <link rel="icon" href="images/app/favicon-ta-64.png" type="image/png">
 <!-- The parents' agreement: agree.html?a=<code>. The teacher puts the agreement online from Loom (agreements.html) as
      results/agree-<code>; a parent gives name, phone and child, reads the rules and punishments, answers Ha / Yo'q, signs
      and adds a face photo. js/agree.js locks the answer with the teacher's public key (js/agree-lock.js) before saving it,
      so only the teacher's Loom can open it. Uzbek only: Latin, or Cyrillic by the switch (js/uz-cyrillic.js).
      agree.html?preview=1: the teacher's 👁 Preview — nothing is sent. -->
-<link rel="stylesheet" href="css/tokens.css?v=20261226b">
-<link rel="stylesheet" href="css/student.css?v=20261226b">
-<link rel="stylesheet" href="css/agree.css?v=20261226b">
-<script src="js/uz-cyrillic.js?v=20261226b"></script>
-<script src="js/agree-lock.js?v=20261226b"></script>
-<script src="js/board.js?v=20261226b"></script>
+<link rel="stylesheet" href="css/tokens.css?v=20261226d">
+<link rel="stylesheet" href="css/student.css?v=20261226d">
+<link rel="stylesheet" href="css/agree.css?v=20261226d">
+<script src="js/uz-cyrillic.js?v=20261226d"></script>
+<script src="js/agree-lock.js?v=20261226d"></script>
+<script src="js/room.js?v=20261226d"></script>
 </head>
 <body class="sk-body" id="skBody">
-<div class="sk-board" id="skBoard" data-board="LOOM" data-board-rows="9" aria-hidden="true"></div>
+<div class="sk-board" id="skBoard" data-board="loom" aria-hidden="true"></div>
 <main class="sk-app" id="agApp" aria-live="polite"><section class="sk-card ag-card ag-msg"><div class="sk-center"><div class="sk-big-emoji">⏳</div><p>Yuklanmoqda…</p></div></section></main>
-<script type="module" src="js/agree.js?v=20261226b"></script>
+<script type="module" src="js/agree.js?v=20261226d"></script>
 </body>
 </html>

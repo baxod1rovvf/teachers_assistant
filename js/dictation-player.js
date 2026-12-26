@@ -364,6 +364,7 @@
       <h2>🏁 You finished the dictation</h2>
       <div class="sk-result">
         <div class="sk-score dc-score"><span class="sk-score-n">${sm.correctFirst}/${sm.total}</span><span class="sk-score-t">right the first time</span><span class="sk-score-t dc-cheer">${cheer}</span></div>
+        ${first && window.skDeskHtml ? window.skDeskHtml() : ''}
         <p class="dc-stats">⏭ ${sm.skips} skipped${first ? ` · ⏱ ${formatTime(secs)}` : ''}</p>
         ${first || (S.first && !S.firstSent) ? '<div class="sk-send" id="dcSend" role="status"></div>' : ''}
         ${!first ? '<p class="dc-practice-note">Practice only — this try was not sent.</p>' : ''}

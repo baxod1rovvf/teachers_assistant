@@ -438,12 +438,14 @@ function showStart(level, content) {
     showConfirm(level, content, who, id);
   });
 }
-/* the board on top spells the student's own group, in the group's colour (js/board.js); before that, the part (READING, GRAMMAR…) */
+/* a desk with the student's name and a book for every exercise finished on this device (js/room.js) */
+function skDeskHtml() { return window.taDeskHtml ? window.taDeskHtml({ name: SK.name, id: SK.studentId, code: SK.code, preview: SK.preview }) : ''; }
+window.skDeskHtml = skDeskHtml;
+/* the blackboard on top has the student's own group on it (js/room.js); before that, the part (Reading, Grammar…) */
 function skClassBoard(group) {
   const el = document.getElementById('skBoard');
   if (!el) return;
-  if (group) el.setAttribute('data-tint', group); else { el.removeAttribute('data-tint'); el.style.removeProperty('--g'); }
-  el.setAttribute('data-board', group || String(SK.skill || 'loom'));
+  el.setAttribute('data-board', group || (SK.skill ? SK.skill[0].toUpperCase() + SK.skill.slice(1) : 'loom'));
 }
 /* "Bu sizmi?" (teacher, 2026-11-15, the teacher's Uzbek words): the name on the teacher's list, the ID and the group. Ha → the
    usual checks, then the exercise; Yo'q → an empty ID box (the remembered ID is forgotten — skNotMe). */
@@ -656,7 +658,7 @@ function showReview(level, doc) {
     : `<section class="sk-card sk-audio-card"><h2>🎧 ${esc(content.title)}</h2>
         <p class="sk-intro sk-review-note">🔒 The recording doesn't play here — you have already done this listening. Press <b>Analyze ></b> to read what the speakers said.</p></section>`;
   box.innerHTML = top + `<section class="sk-card sk-questions"><h2>✏️ Your answers</h2>${questionsHtml(content.questions, isReading)}
-      <div class="sk-actions" id="skActions"><div class="sk-result">${scoreHtml(correct, total)}</div></div>
+      <div class="sk-actions" id="skActions"><div class="sk-result">${scoreHtml(correct, total)}${skDeskHtml()}</div></div>
     </section><div id="skAfter">${afterHtml(content, isReading)}</div>`;
   markQuestions(content, saved.map(a => a && a.given));
   $('#skAnalyze').addEventListener('click', () => analyze(content, isReading));
@@ -679,6 +681,7 @@ function submit(level, content, info) {
   const isReading = SK.skill === 'reading';
   $('#skActions').innerHTML = `<div class="sk-result">
       ${scoreHtml(correct, total)}
+      ${skDeskHtml()}
       <div class="sk-send" id="skSend" role="status"></div>
     </div>`;
   $('#skAfter').innerHTML = afterHtml(content, isReading);
@@ -713,7 +716,7 @@ async function sendNow() {
   // a writing's "sent" card shows only once the save is confirmed (also after "Send again")
   if (state === 'ok' && lastPayload.skill === 'writing' && !$('.sk-sent-card')) {
     const res = $('#skActions .sk-result');
-    if (res) res.insertAdjacentHTML('afterbegin', '<div class="sk-sent-card" role="status">✅ Your writing was sent. Your teacher will share your results.</div>');
+    if (res) res.insertAdjacentHTML('afterbegin', '<div class="sk-sent-card" role="status">✅ Your writing was sent. Your teacher will share your results.</div>' + skDeskHtml());
   }
 }
 

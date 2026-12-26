@@ -38,11 +38,11 @@ test('a new exercise (and a set, with its rounds) carries the shared design; on 
   await s.goto('file://' + file);
   await s.waitForTimeout(800);
   const start = s.locator('.ta-login-form button', { hasText: 'Start' }).first();
-  // the app's "Dark studio" look (2026-12-26): a plain lime button, Geologica letters, and the exercise opens in its night mode
+  // the app's "classroom" look (2026-12-26): a plain chalk-yellow button, Sofia Sans letters, and the exercise opens in day mode
   expect(await start.evaluate(el => getComputedStyle(el).backgroundImage)).toBe('none');
-  expect(await start.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(198, 243, 107)');
-  expect(await start.evaluate(el => getComputedStyle(el).fontFamily)).toContain('Geologica');
-  await expect(s.locator('body')).toHaveClass(/dark-mode/);
+  expect(await start.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(241, 184, 45)');
+  expect(await start.evaluate(el => getComputedStyle(el).fontFamily)).toContain('Sofia Sans');
+  await expect(s.locator('body')).not.toHaveClass(/dark-mode/);
   expect((await start.boundingBox()).height).toBeGreaterThanOrEqual(54);
   expect(await s.locator('.ta-login-form .eyebrow').evaluateAll(l => l.every(el => getComputedStyle(el).display === 'none'))).toBe(true);
   expect((await s.locator('#studentNameInput').boundingBox()).height).toBeGreaterThanOrEqual(50);

@@ -27,8 +27,8 @@ function crGo(e, a) {
   taNavigate(a.getAttribute('href'));
   return false;
 }
-function crCard(key, name, items) {
-  return '<section class="cr-card" data-journey="' + key + '"><h3 class="cr-name">' + name + '</h3><ul class="cr-list">' + items + '</ul></section>';
+function crCard(key, icon, name, items) {
+  return '<section class="cr-card" data-journey="' + key + '"><div class="cr-head"><span class="cr-icon" aria-hidden="true"><i class="lc lc-' + icon + '"></i></span><h3 class="cr-name">' + name + '</h3></div><ul class="cr-list">' + items + '</ul></section>';
 }
 function renderCourseHub() {
   const wrap = document.getElementById('courseHub');
@@ -37,9 +37,9 @@ function renderCourseHub() {
   const ielts = groups.length ? groups.map(g => crItem('ieltsjourney.html?group=' + encodeURIComponent(g.id), g.name, false, g.name)).join('')
     : '<li><a class="cr-item cr-empty" href="students.html" onclick="return crGo(event, this)"><span class="cr-item-name">Add a group on the Students page</span><i class="lc lc-arrow-right" aria-hidden="true"></i></a></li>';
   wrap.innerHTML = '<div class="cr-cards">' +
-    crCard('ieltsjourney', 'IELTS Journey', ielts) +
-    crCard('grammarjourney', 'Grammar Journey', CR_GRAMMAR_LEVELS.map(([id, n, ready]) => crItem('grammarjourney.html?level=' + id, n, !ready)).join('')) +
-    crCard('dictationjourney', 'Dictation Journey', CR_DICTATION_LEVELS.map(([id, n]) => crItem('dictationjourney.html?level=' + id, n)).join('')) +
+    crCard('ieltsjourney', 'target', 'IELTS Journey', ielts) +
+    crCard('grammarjourney', 'book-open', 'Grammar Journey', CR_GRAMMAR_LEVELS.map(([id, n, ready]) => crItem('grammarjourney.html?level=' + id, n, !ready)).join('')) +
+    crCard('dictationjourney', 'pen-line', 'Dictation Journey', CR_DICTATION_LEVELS.map(([id, n]) => crItem('dictationjourney.html?level=' + id, n)).join('')) +
   '</div>';
 }
 window.addEventListener('storage', e => { if (e.key && /ta_student_groups/.test(e.key) && document.getElementById('courseHub') && document.getElementById('courseHub').getClientRects().length) renderCourseHub(); });

@@ -17,22 +17,7 @@ function renderMainGreeting() {
   // the date under the greeting
   const eb = document.getElementById('heroEyebrow');
   if (eb) eb.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-  renderHeroNext();
 }
-/* The block beside the greeting: the next lesson, in lime. No lessons in the schedule: no block. */
-function renderHeroNext() {
-  const el = document.getElementById('heroNext');
-  if (!el || typeof getNextLessonOccurrences !== 'function') return;
-  const o = getNextLessonOccurrences(1)[0];
-  const card = el.closest('.hero-card');
-  if (card) card.classList.toggle('no-next', !o);
-  if (!o) { el.hidden = true; return; }
-  const day = o.date.toDateString() === new Date().toDateString() ? '' : SCHEDULE_DAY_SHORT[o.date.getDay()] + ' ';
-  el.innerHTML = '<small>Next class on schedule</small><b>' + escapeForHtml(day + formatTimeDisplay(o.entry.time)) + '</b>' +
-    '<b translate="no">' + escapeForHtml(o.entry.group || 'Lesson') + '</b>';
-  el.hidden = false;
-}
-window.renderHeroNext = renderHeroNext;
 window.renderMainGreeting = renderMainGreeting;
 
 /* ================= MAIN DASHBOARD: top active students =================
@@ -129,18 +114,19 @@ function renderDashboardStats() {
     .filter(x => rosterStudentForResult(x.r, rosterIdx))
     .map(x => x.score);
   set('dashStatResults', scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) + '%' : '—');
-  renderLooms();
+  renderRoom();
 }
 window.renderDashboardStats = renderDashboardStats;
 
-/* ================= DASHBOARD: "Who has done what" (2026-12-26) =================
-   One loom per group. A column is a student, a row is an exercise given to the group (the newest on top). Where an answer has
-   arrived the group's cloth shows; where it hasn't, only the bare threads do — so the whole pattern appears when everybody has
-   done everything. Exercises come from My Exercises (with the group set) and the IELTS Journey's links sent to the group; a
-   Homework/Class set is done when every exercise in it is. */
-const WV_ROWS = 8, WV_ROWS_PHONE = 6;
+/* ================= DASHBOARD: THE CLASSROOM (2026-12-26) =================
+   One group's room at a time (the next lesson's group first; the paper on the right changes it). A desk is a student, a book on
+   it is an exercise given to the group that they have done; the same exercise has the same colour on every desk. Exercises come
+   from My Exercises (with the group set) and the IELTS Journey's links sent to the group; a Homework/Class set is done when
+   every exercise in it is. The newest ROOM_BOOKS exercises count. */
+const ROOM_BOOKS = 8;
 const WV_NO_RESULTS = /^(Jungle|Bamboozle|Presentation)$/;
-const wvKept = {};   // group id → { students, rows } as drawn, for the line under the loom
+let roomGroupId = '';       // the room that is open
+let roomShown = null;       // { g, students, rows } as drawn, for a desk's window
 function wvRowsFor(g, items, links) {
   const rows = [];
   items.forEach(e => {
@@ -159,7 +145,7 @@ function wvRowsFor(g, items, links) {
     const no = Number(m[2]) + (m[1] === 'e' ? 10 : 0);
     rows.push({ title: 'Step ' + no + ' · ' + names[skill], at: new Date(v.sentAt).getTime() || 0, codes: [codes], href: 'ieltsjourney.html?group=' + encodeURIComponent(g.id) });
   });
-  return rows.sort((a, b) => b.at - a.at).slice(0, TA_PHONE_MQ.matches ? WV_ROWS_PHONE : WV_ROWS);
+  return rows.sort((a, b) => b.at - a.at).slice(0, ROOM_BOOKS);
 }
 // code → { student's ID → best score (null: done, nothing to score) }
 function wvDone(codes) {
@@ -176,69 +162,84 @@ function wvDone(codes) {
   });
   return out;
 }
-function renderLooms() {
-  const wrap = document.getElementById('dashLooms');
-  if (!wrap) return;
-  const groups = getStudentGroups();
-  if (!groups.length) {
-    wrap.innerHTML = '<div class="wv-empty">Add a group and its students, and this board lights up with every exercise they finish. <br><button class="mini-btn" type="button" style="margin-top:12px;" onclick="taNavigate(\'students.html\')">➕ Add a group</button></div>';
+// row.cells[i] = undefined (not done), null (done, nothing to score) or the score, for each student
+function roomFill(p) {
+  const done = wvDone(p.rows.flatMap(r => r.codes.flat()));
+  p.rows.forEach(row => {
+    row.cells = p.students.map(s => {
+      const best = row.codes.map(alts => { const hit = alts.map(c => (done[c] || {})[s.id]).filter(v => v !== undefined); return hit.length ? Math.max(...hit.map(v => v === null ? -1 : v)) : undefined; });
+      if (best.some(v => v === undefined)) return undefined;
+      const scored = best.filter(v => v >= 0);
+      return scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null;
+    });
+  });
+  return p;
+}
+function roomDayHtml(o) {
+  const today = o.date.toDateString() === new Date().toDateString();
+  return '<span>' + (today ? 'Today' : SCHEDULE_DAY_SHORT[o.date.getDay()]) + '</span> <span translate="no">' + escapeForHtml(formatTimeDisplay(o.entry.time)) + '</span>';
+}
+function renderRoom() {
+  const desks = document.getElementById('roomDesks');
+  if (!desks) return;
+  const put = (id, html) => { const el = document.getElementById(id); if (el && el.__html !== html) { el.__html = html; el.innerHTML = html; } };
+  const groups = getStudentGroups(), coming = typeof getNextLessonOccurrences === 'function' ? getNextLessonOccurrences(6) : [];
+  const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+  const g = groups.find(x => x.id === roomGroupId) || (coming.length && coming.map(o => groups.find(x => same(x.name, o.entry.group))).find(Boolean)) || groups[0];
+
+  put('roomNext', '<h2>Next lessons</h2>' + (coming.length
+    ? '<ul>' + coming.slice(0, 4).map(o => '<li>' + roomDayHtml(o) + ' <b translate="no">' + escapeForHtml(o.entry.group || 'Lesson') + '</b></li>').join('') + '</ul>'
+    : '<p>No lessons scheduled yet.</p>'));
+  put('roomGroups', '<h2>Groups</h2>' + groups.map(x => '<button type="button" class="room-door' + (g && x.id === g.id ? ' on' : '') + '" aria-pressed="' + !!(g && x.id === g.id) + '" onclick="roomOpen(\'' + escapeForHtml(x.id) + '\')" translate="no">' + escapeForHtml(x.name) + '</button>').join('') +
+    '<a class="room-add" href="students.html" onclick="return roomGo(event, this)">' + (groups.length ? 'Students and groups' : 'Add a group') + '</a>');
+  if (!g) {
+    roomShown = null;
+    put('roomBoard', '<h1>Your classroom is empty</h1><p>Add a group and its students. Everyone gets a desk, and every exercise they finish puts a book on it.</p><a class="room-main" href="students.html" onclick="return roomGo(event, this)">Add a group</a>');
+    put('roomDesks', '');
     return;
   }
-  const items = getRecentExercises(), links = taSkillsLinks(), roster = getPointsRoster();
-  const plan = groups.map(g => ({ g: g, students: roster.filter(s => s.group === g.id), rows: wvRowsFor(g, items, links) }));
-  const done = wvDone(plan.flatMap(p => p.rows.flatMap(r => r.codes.flat())));
-  const html = plan.map(p => {
-    const g = p.g, st = p.students;
-    let n = 0;
-    p.rows.forEach(row => {
-      row.cells = st.map(s => {
-        const best = row.codes.map(alts => { const hit = alts.map(c => (done[c] || {})[s.id]).filter(v => v !== undefined); return hit.length ? Math.max(...hit.map(v => v === null ? -1 : v)) : undefined; });
-        if (best.some(v => v === undefined)) return undefined;
-        n++;
-        const scored = best.filter(v => v >= 0);
-        return scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null;
-      });
-    });
-    wvKept[g.id] = p;
-    const total = st.length * p.rows.length;
-    const head = '<div class="wv-head"><a class="wv-name" href="students.html" onclick="return wvGo(event, this)" translate="no">' + escapeForHtml(g.name) + '</a>' +
-      (total ? '<span class="wv-sum">' + n + ' of ' + total + ' done</span>' : '') + '</div>';
-    if (!st.length) return '<section class="wv">' + head + '<div class="wv-empty">No students in this group yet.</div></section>';
-    if (!p.rows.length) return '<section class="wv">' + head + '<div class="wv-empty">Nothing sent to this group yet.</div></section>';
-    return '<section class="wv" data-group="' + escapeForHtml(g.id) + '">' + head +
-      '<div class="wv-table" role="table" aria-label="' + escapeForHtml(g.name) + '" data-tint="' + escapeForHtml(g.name) + '">' +
-      p.rows.map((row, i) => '<div class="wv-row" role="row"><a class="wv-label" role="rowheader" href="' + escapeForHtml(row.href) + '" onclick="return wvGo(event, this)"><span>' + escapeForHtml(row.title) + '</span></a>' +
-        '<div class="wv-line" role="presentation">' + row.cells.map((c, j) => '<div class="wv-cell' + (c === undefined ? ' no' : '') + '" role="cell" data-r="' + i + '" data-s="' + j + '" aria-label="' + escapeForHtml(st[j].name + ', ' + wvSay(c)) + '"></div>').join('') + '</div></div>').join('') +
-      '</div><p class="wv-cap">' + wvRestHtml(p) + '</p></section>';
-  }).join('');
-  if (wrap.__html === html) return;
-  wrap.__html = html; wrap.innerHTML = html;
+  const p = roomShown = roomFill({ g: g, students: getPointsRoster().filter(s => s.group === g.id), rows: wvRowsFor(g, getRecentExercises(), taSkillsLinks()) });
+  const lesson = coming.find(o => same(o.entry.group, g.name));
+  const left = p.students.map((s, j) => ({ name: s.name, n: p.rows.filter(r => r.cells[j] === undefined).length })).filter(x => x.n).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+  const behind = left.filter(x => x.n * 2 > p.rows.length);
+  let say;
+  if (!p.students.length) say = '<p>No students in this group yet.</p>';
+  else if (!p.rows.length) say = '<p>Nothing sent to this group yet.</p>';
+  else {
+    say = '<p>A book on a desk is a finished exercise.</p>' + (!left.length ? '<p>Everyone has finished.</p>' : behind.length
+      ? '<p><span>Almost empty desks:</span> <span translate="no">' + escapeForHtml(behind.slice(0, 4).map(x => x.name).join(', ')) + (behind.length > 4 ? ' +' + (behind.length - 4) : '') + '</span></p>'
+      : '<p>Nobody is far behind.</p>');
+  }
+  put('roomBoard', '<h1><span translate="no">' + escapeForHtml(g.name) + '</span>' + (lesson ? ' <span class="when">' + roomDayHtml(lesson) + '</span>' : '') + '</h1>' + say +
+    '<a class="room-main" href="ieltsjourney.html?group=' + encodeURIComponent(g.id) + '" onclick="return roomGo(event, this)">Teach this group</a>');
+  const cols = TA_PHONE_MQ.matches ? (p.students.length > 12 ? 3 : 2) : p.students.length > 18 ? 7 : p.students.length > 10 ? 6 : 5, lines = Math.ceil(p.students.length / cols);
+  put('roomDesks', p.students.map((s, j) => {
+    const books = p.rows.map((r, i) => r.cells[j] === undefined ? -1 : i).filter(i => i >= 0).reverse();   // the oldest at the bottom
+    const line = Math.floor(j / cols), near = lines > 1 ? line / (lines - 1) : 1;                           // desks at the front are a little larger
+    return '<button type="button" class="desk" style="--near:' + near.toFixed(2) + '" onclick="roomDesk(' + j + ')" aria-label="' + escapeForHtml(s.name + ', ' + books.length + ' / ' + p.rows.length) + '">' +
+      taBooksSvg(books, s.id) + '<span class="desk-top"></span><span class="desk-plate" translate="no">' + escapeForHtml(s.name) + '</span></button>';
+  }).join(''));
+  desks.toggleAttribute('data-many', cols === 3);
+  desks.style.setProperty('--cols', cols);
+  desks.style.setProperty('--tall', Math.max(3, p.rows.length));
 }
-function wvSay(c) { return c === undefined ? 'not done' : c === null ? 'done' : c + '%'; }
-// the line under a loom when nothing is pointed at: who has most to catch up on
-function wvRestHtml(p) {
-  const miss = p.students.map((s, j) => ({ name: s.name, n: p.rows.filter(r => r.cells[j] === undefined).length })).filter(x => x.n).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
-  if (!miss.length) return 'Everyone has finished';
-  return '<span>Most to catch up:</span> <span translate="no">' + miss.slice(0, 3).map(x => '<b>' + escapeForHtml(x.name) + '</b> ' + x.n).join(', ') + '</span>';
+function roomOpen(id) { roomGroupId = id; renderRoom(); }
+// a desk's window: what this student has done and what is missing
+function roomDesk(j) {
+  const p = roomShown, st = p && p.students[j];
+  if (!st) return;
+  const n = p.rows.filter(r => r.cells[j] !== undefined).length;
+  taModal(st.name, p.rows.length ? '<p class="desk-sum"><b>' + n + ' / ' + p.rows.length + '</b> <span>exercises done</span></p><ul class="desk-list">' + p.rows.map((r, i) => {
+    const c = r.cells[j];
+    return '<li class="' + (c === undefined ? 'no' : '') + '"><i style="background:' + taBookColour(i) + '" aria-hidden="true"></i><a href="' + escapeForHtml(r.href) + '" onclick="this.closest(\'.ta-modal\').remove(); return roomGo(event, this)" translate="no">' + escapeForHtml(r.title) + '</a><span>' + (c === undefined ? 'not done' : c === null ? 'done' : c + '%') + '</span></li>';
+  }).join('') + '</ul>' : '<p>Nothing sent to this group yet.</p>');
 }
-function wvPoint(e) {
-  const cell = e.target.closest ? e.target.closest('.wv-cell') : null, box = e.target.closest ? e.target.closest('.wv') : null;
-  document.querySelectorAll('#dashLooms .wv-cell.on').forEach(x => x.classList.remove('on'));
-  document.querySelectorAll('#dashLooms .wv.pointed').forEach(w => { if (w !== box || !cell) { w.classList.remove('pointed'); const p = wvKept[w.dataset.group], cap = w.querySelector('.wv-cap'); if (p && cap) cap.innerHTML = wvRestHtml(p); } });
-  if (!cell || !box) return;
-  const p = wvKept[box.dataset.group], row = p && p.rows[+cell.dataset.r], st = p && p.students[+cell.dataset.s];
-  if (!row || !st) return;
-  cell.classList.add('on'); box.classList.add('pointed');
-  box.querySelector('.wv-cap').innerHTML = '<b translate="no">' + escapeForHtml(st.name) + '</b> <span translate="no">' + escapeForHtml(row.title) + '</span>: <span>' + wvSay(row.cells[+cell.dataset.s]) + '</span>';
-}
-function wvGo(e, a) {
+function roomGo(e, a) {
   if (e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return true;
   e.preventDefault(); taNavigate(a.getAttribute('href')); return false;
 }
-document.addEventListener('pointerover', e => { if (document.getElementById('dashLooms') && e.pointerType !== 'touch') wvPoint(e); });
-document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#dashLooms .wv-cell')) wvPoint(e); });
-if (TA_PHONE_MQ.addEventListener) TA_PHONE_MQ.addEventListener('change', renderLooms);
-Object.assign(window, { renderLooms, wvGo });
+if (TA_PHONE_MQ.addEventListener) TA_PHONE_MQ.addEventListener('change', renderRoom);
+Object.assign(window, { renderRoom, roomOpen, roomDesk, roomGo });
 
 /* ================= PAGE START ================= */
 taOnTab('main', function () {

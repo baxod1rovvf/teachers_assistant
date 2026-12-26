@@ -3,16 +3,23 @@
    symbols at either end and without a final "." — see js/i18n.js.
    Loaded only when a language other than English is chosen. */
 window.TA_I18N_ROWS = [
-  /* ---------- the Dashboard's looms (2026-12-26) ---------- */
-  ['Who has done what', 'Kim nimani bajardi', 'Кто что сделал'],
-  ['Every column is a student, every row an exercise. A coloured mark means it is done', 'Har bir ustun — oʻquvchi, har bir qator — mashq. Rangli katak — bajarilgan', 'Каждый столбец — ученик, каждая строка — упражнение. Цветная клетка — сделано'],
-  ['Most to catch up', 'Eng koʻp qarzi borlar', 'Больше всех отстают'],
+  /* ---------- the Dashboard's classroom (2026-12-26) ---------- */
+  /* short days */
+  ['Mon', 'Du', 'Пн'], ['Tue', 'Se', 'Вт'], ['Wed', 'Ch', 'Ср'], ['Thu', 'Pa', 'Чт'], ['Fri', 'Ju', 'Пт'], ['Sat', 'Sh', 'Сб'], ['Sun', 'Ya', 'Вс'],
+  ['Next lessons', 'Keyingi darslar', 'Ближайшие уроки'],
+  ['A book on a desk is a finished exercise', 'Partadagi kitob — bajarilgan mashq', 'Книга на парте — выполненное упражнение'],
+  ['Almost empty desks', 'Deyarli boʻsh partalar', 'Почти пустые парты'],
+  ['Nobody is far behind', 'Hech kim ortda qolmagan', 'Никто сильно не отстаёт'],
+  ['Teach this group', 'Shu guruhga dars oʻtish', 'Вести урок в этой группе'],
+  ['Students and groups', 'Oʻquvchilar va guruhlar', 'Ученики и группы'],
+  ['Your classroom is empty', 'Sinfingiz hozircha boʻsh', 'Ваш класс пока пуст'],
+  ['Add a group and its students. Everyone gets a desk, and every exercise they finish puts a book on it', 'Guruh va oʻquvchilarni qoʻshing. Har kimga parta beriladi, har bir bajarilgan mashq esa partaga bitta kitob qoʻyadi', 'Добавьте группу и учеников. Каждый получит парту, а каждое выполненное упражнение положит на неё книгу'],
+  ['exercises done', 'mashq bajarilgan', 'упражнений сделано'],
   ['Everyone has finished', 'Hamma tugatdi', 'Все закончили'],
   ['not done', 'bajarilmagan', 'не сделано'],
   ['done', 'bajarilgan', 'сделано'],
   ['Nothing sent to this group yet', 'Bu guruhga hali hech narsa yuborilmagan', 'Этой группе ещё ничего не отправлено'],
   ['No students in this group yet', 'Bu guruhda hali oʻquvchi yoʻq', 'В этой группе пока нет учеников'],
-  ['Add a group and its students, and this board lights up with every exercise they finish', 'Guruh va oʻquvchilarni qoʻshing — ular tugatgan har bir mashq bilan bu taxta yorishib boradi', 'Добавьте группу и учеников — с каждым выполненным упражнением эта доска будет загораться'],
   ['Add a group', 'Guruh qoʻshish', 'Добавить группу'],
   /* ---------- sign-in, sidebar, sections ---------- */
   ['Sign in', 'Kirish', 'Вход'],

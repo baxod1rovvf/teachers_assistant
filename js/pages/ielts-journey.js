@@ -334,7 +334,7 @@ function skStepPageHtml(lv, g) {
   const meta = skTableMeta(lv.id, g);
   const results = '<section class="sk-results" aria-label="Results">' +
     '<div class="sk-results-head"><h3>🏆 Results' + (g ? ' — <span translate="no">' + escapeForHtml(g.name) + '</span>' : '') + '</h3>' +
-    (rows.length ? '<button type="button" class="mini-btn solid" onclick="skDownloadTable()">⬇️ Download picture</button>' +
+    (rows.length ? '<button type="button" class="mini-btn" onclick="skDownloadTable()">⬇️ Download picture</button>' +
       '<button type="button" class="mini-btn solid" onclick="skShareResults()">🔗 Share results link</button>' : '') + '</div>' +
     (rows.length ? skTableHtml(rows, meta, { writingLinks: true }) + '<p class="sk-hint sk-results-note">Ranked by Overall. Press a ✍️ Writing band to read the text or change the band.</p>'
       : '<div class="sk-results-empty"><span class="sk-results-empty-emoji">🌱</span><div><b>No results yet</b><span>' +
@@ -350,7 +350,7 @@ function skStepPageHtml(lv, g) {
       (skTileSub(c) ? '<span>' + escapeForHtml(skTileSub(c)) + '</span>' : '') + '</div></div>' +
       '<span class="sk-part-state' + (st.done ? ' done' : '') + '">' + (st.done ? '✅ ' : '⏳ ') + escapeForHtml(st.text) + '</span>' +
       '<div class="sk-tile-btns"><button type="button" class="mini-btn" onclick="skTry(' + jsAttr(s.key) + ', ' + jsAttr(lv.id) + ')">▶️ Try</button>' +
-      (g ? '<button type="button" class="mini-btn solid" onclick="skCopyLink(' + jsAttr(s.key) + ', ' + jsAttr(lv.id) + ')">🔗 Copy link for ' + escapeForHtml(g.name) + '</button>' : '') + '</div>' +
+      (g ? '<button type="button" class="mini-btn" onclick="skCopyLink(' + jsAttr(s.key) + ', ' + jsAttr(lv.id) + ')">🔗 Copy link for ' + escapeForHtml(g.name) + '</button>' : '') + '</div>' +
       (g ? '' : '<p class="sk-hint">Add a group on the Students page first.</p>') + '</div>';
   }).join('');
   return '<button type="button" class="back-to-picker-btn" onclick="skOpenStep(\'\')">← ' + (g ? '<span translate="no">' + escapeForHtml(g.name) + '</span> · ' : '') + 'Journey</button>' +
@@ -407,7 +407,7 @@ function skMissingHtml(lv, g, ctx) {
     gName + ' with this ID. A wrong ID: change the student\'s ID on the Students page, or tell them their right ID.</p></section>' : '';
   return '<section class="sk-missing" aria-label="Not finished">' +
     '<div class="sk-results-head"><h3>🚫 Not finished — ' + gName + ' (' + m.rows.length + ')</h3>' +
-    (m.rows.length ? '<button type="button" class="mini-btn solid" onclick="skCopyMissing()">📋 Copy list</button>' : '') + '</div>' +
+    (m.rows.length ? '<button type="button" class="mini-btn" onclick="skCopyMissing()">📋 Copy list</button>' : '') + '</div>' +
     (m.rows.length
       ? '<ol class="sk-missing-list">' + m.rows.map(r => '<li><b translate="no">' + escapeForHtml(r.name) + '</b><span class="sk-missing-parts">' + r.missing.map(chip).join('') + '</span></li>').join('') + '</ol>' +
         '<p class="sk-hint sk-results-note">Students in ' + gName + ' who haven\'t done every part you sent (' + sent + '). Copy list gives a message ready to paste into the group\'s chat.</p>'
@@ -763,13 +763,13 @@ async function skDownloadTable() {
     showToast('⚠️ Couldn\'t make the picture in this browser. Try Chrome, or take a screenshot of the table.');
   }
 }
-/* The same table as a PNG (2× for sharp text on phones), with a board on top that spells the group in its own colour (js/board.js). */
-const SK_PNG = { page: '#0E1412', ink: '#EEF5F0', soft: '#B9C7C0', faint: '#94A59C', rule: '#25312C', off: '#1A2320', top: '#C6F36B', on: '#12200A',
-  good: ['#173026', '#7BE3B0'], mid: ['#322A14', '#FFD15C'], low: ['#3A1D19', '#FF9485'] };
+/* The same table as a PNG (2× for sharp text on phones), with the classroom's blackboard on top: the group and the step in chalk. */
+const SK_PNG = { page: '#FFFFFF', ink: '#17323A', soft: '#38545C', faint: '#405A61', rule: '#D3DFDD', board: '#1F5A4A', wood: '#C98F50', tray: '#96642F', chalk: '#E6F0E8', top: '#865400', on: '#FFFFFF',
+  good: ['#DDF1E6', '#17694A'], mid: ['#FFF1CC', '#865400'], low: ['#FCE4DE', '#A92C17'] };
 async function skDrawTablePng(rows, meta) {
-  try { if (document.fonts && document.fonts.load) await Promise.race([Promise.all([document.fonts.load('600 30px Geologica'), document.fonts.load('500 16px Geologica'), document.fonts.load('600 16px "Loom Icons"', '🎧📖✍⏳')]), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* offline */ }
-  const HEAD_F = '"Loom Icons", Geologica, sans-serif', BODY_F = HEAD_F;
-  const W = 960, PAD = 40, BAND = 90, HEAD_H = 128, COLS_H = 40, ROW_H = 62, FOOT_H = 64;
+  try { if (document.fonts && document.fonts.load) await Promise.race([Promise.all([document.fonts.load('700 30px "Sofia Sans Condensed"'), document.fonts.load('500 16px "Sofia Sans"'), document.fonts.load('600 16px "Loom Icons"', '🎧📖✍⏳')]), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* offline */ }
+  const HEAD_F = '"Loom Icons", "Sofia Sans Condensed", sans-serif', BODY_F = '"Loom Icons", "Sofia Sans", sans-serif';
+  const W = 960, PAD = 40, BAND = 168, HEAD_H = 14, COLS_H = 40, ROW_H = 62, FOOT_H = 64;
   const H = BAND + HEAD_H + COLS_H + rows.length * ROW_H + FOOT_H + 16;
   const S = 2, cv = document.createElement('canvas');
   cv.width = W * S; cv.height = H * S;
@@ -779,13 +779,11 @@ async function skDrawTablePng(rows, meta) {
   const fit = (t, font, max) => { x.font = font; if (x.measureText(t).width <= max) return t; while (t.length > 1 && x.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
   const line = (Y, color, w) => { x.strokeStyle = color; x.lineWidth = w; x.beginPath(); x.moveTo(PAD, Y); x.lineTo(W - PAD, Y); x.stroke(); };
   x.fillStyle = SK_PNG.page; x.fillRect(0, 0, W, H);
-  // the board: 10-pixel squares, the group's name lit in the group's colour
-  const cells = taBoardCells(meta.group), wide = cells.reduce((m, c) => Math.max(m, c[0] + 1), 0), lit = new Set(cells.map(c => (c[0] + Math.round((W / 10 - wide) / 2)) + ',' + (c[1] + 1)));
-  const tint = taGroupColour(meta.group);
-  for (let r = 0; r < BAND / 10; r++) for (let c = 0; c < W / 10; c++) { x.fillStyle = lit.has(c + ',' + r) ? tint : SK_PNG.off; x.fillRect(c * 10 + 1, r * 10 + 1, 8, 8); }
-  text(fit(meta.title, '600 34px ' + HEAD_F, W - 2 * PAD - 100), PAD, BAND + 48, '600 34px ' + HEAD_F, SK_PNG.ink);
-  text('loom', W - PAD, BAND + 48, '700 26px ' + HEAD_F, SK_PNG.ink, 'right');
-  text(meta.group + '  ·  ' + meta.date, PAD, BAND + 88, '500 17px ' + BODY_F, SK_PNG.soft);
+  // the blackboard: wooden frame, the group large, the step and the date under it
+  x.fillStyle = SK_PNG.wood; x.fillRect(0, 0, W, BAND); x.fillStyle = SK_PNG.board; x.fillRect(12, 12, W - 24, BAND - 34); x.fillStyle = SK_PNG.tray; x.fillRect(0, BAND - 10, W, 10);
+  text(fit(meta.group, '700 60px ' + HEAD_F, W - 2 * PAD - 110), PAD, 58, '700 60px ' + HEAD_F, SK_PNG.on);
+  text('loom', W - PAD, 48, '700 28px ' + HEAD_F, SK_PNG.on, 'right');
+  text(fit(meta.title + '  ·  ' + meta.date, '500 22px ' + BODY_F, W - 2 * PAD), PAD, 116, '500 22px ' + BODY_F, SK_PNG.chalk);
   // columns
   const colX = { place: PAD + 4, name: PAD + 48 }, cellW = 122, ovW = 126, gap = 8;
   const ovX = W - PAD - ovW;

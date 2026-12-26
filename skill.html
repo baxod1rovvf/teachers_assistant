@@ -4,23 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Skill — Loom</title>
-<meta name="theme-color" content="#0E1412">
+<meta name="theme-color" content="#BFE0DC">
 <link rel="icon" href="images/app/favicon-ta-64.png" type="image/png">
 <!-- The Skills course's student page: skill.html?s=<listening|reading|writing|speaking>&st=<b1…b10|e1…e10>&c=<code>, or ?s=grammar&gl=<g1…>&c=<code> (a Grammar Journey lesson), or ?s=dictation&dl=<d1…>&c=<code> (a Dictation Journey dictation) (&preview=1 = the teacher's Try; an old link's &lv=N opens eN). -->
-<link rel="stylesheet" href="css/tokens.css?v=20261226b">
-<link rel="stylesheet" href="css/student.css?v=20261226b">
-<script src="js/skill-bands.js?v=20261226b"></script>
-<script src="js/skills-data.js?v=20261226b"></script>
-<script src="js/grammar-data.js?v=20261226b"></script>
-<script src="js/grammar-player.js?v=20261226b"></script>
-<script src="js/dictation-data.js?v=20261226b"></script>
-<script src="js/dictation-check.js?v=20261226b"></script>
-<script src="js/dictation-player.js?v=20261226b"></script>
-<script src="js/student-theme.js?v=20261226b"></script>
-<script src="js/board.js?v=20261226b"></script>
+<link rel="stylesheet" href="css/tokens.css?v=20261226d">
+<link rel="stylesheet" href="css/student.css?v=20261226d">
+<script src="js/skill-bands.js?v=20261226d"></script>
+<script src="js/skills-data.js?v=20261226d"></script>
+<script src="js/grammar-data.js?v=20261226d"></script>
+<script src="js/grammar-player.js?v=20261226d"></script>
+<script src="js/dictation-data.js?v=20261226d"></script>
+<script src="js/dictation-check.js?v=20261226d"></script>
+<script src="js/dictation-player.js?v=20261226d"></script>
+<script src="js/student-theme.js?v=20261226d"></script>
+<script src="js/room.js?v=20261226d"></script>
 </head>
 <body class="sk-body" id="skBody">
-<div class="sk-board" id="skBoard" data-board="LOOM" data-board-rows="9" aria-hidden="true"></div>
+<div class="sk-board" id="skBoard" data-board="loom" aria-hidden="true"></div>
 <main class="sk-app" id="skApp" aria-live="polite"></main>
 <script>
   // the same student look as every exercise file (taApplyStudentTheme in common.js puts it last in the page)
@@ -31,6 +31,6 @@
     document.body.appendChild(taTheme);
   }
 </script>
-<script type="module" src="js/skill-player.js?v=20261226b"></script>
+<script type="module" src="js/skill-player.js?v=20261226d"></script>
 </body>
 </html>

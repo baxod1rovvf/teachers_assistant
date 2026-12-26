@@ -54,7 +54,7 @@ test('the robot is an AI chat: any question goes to the AI with Loom\'s notes; w
 test('every robot question has its Uzbek and Russian translation', async () => {
   const fs = require('fs'), vm = require('vm'), path = require('path');
   const common = fs.readFileSync(path.join(__dirname, '../js/common.js'), 'utf8');
-  const all = vm.runInNewContext(common.slice(common.indexOf('const AI_ROBOT_CONTACT_ITEM'), common.indexOf('let aiRobotLottieAnim')) +
+  const all = vm.runInNewContext(common.slice(common.indexOf('const AI_ROBOT_CONTACT_ITEM'), common.indexOf('/* ---- wandering ---- */')) +
     ';getAiRobotAllFaq().concat([AI_ROBOT_CONTACT_ITEM]).map(x => x.q)', { Set });
   const win = {};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/i18n-strings.js'), 'utf8'), { window: win });

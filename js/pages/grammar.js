@@ -86,7 +86,7 @@ function grPageHtml() {
 }
 function grLessonBtns(l) {
   return '<button type="button" class="mini-btn" onclick="grTry(' + jsAttr(l.id) + ')">▶️ Try</button>' +
-    '<button type="button" class="mini-btn solid" onclick="grCopyLink(' + jsAttr(l.id) + ')">🔗 Copy link</button>';
+    '<button type="button" class="mini-btn" onclick="grCopyLink(' + jsAttr(l.id) + ')">🔗 Copy link</button>';
 }
 function grLevelHtml(lv) {
   const links = grLinks(), map = skResultsMap(lv.lessons.map(l => grCode(l.id, links)));   // one reading for every row

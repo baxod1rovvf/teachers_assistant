@@ -8,7 +8,7 @@ const NAMES = 'house sparkles map library chart-column graduation-cap search set
 let vars = '', cls = '';
 for (const n of NAMES) {
   let s = fs.readFileSync(path.join(dir, n + '.svg'), 'utf8').replace(/<!--.*?-->/s, '').replace(/class="[^"]*"/, '').replace(/\s+/g, ' ').replace(/> </g, '><').trim();
-  s = s.replace('stroke="currentColor"', 'stroke="black"').replace('stroke-width="2"', 'stroke-width="1.6"');   // thin lines ("Mountain Air", 2026-11-15)
+  s = s.replace('stroke="currentColor"', 'stroke="black"');
   const uri = 'url("data:image/svg+xml,' + encodeURIComponent(s).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%3A/g, ':').replace(/%2F/g, '/').replace(/%22/g, "'") + '")';
   vars += '  --ic-' + n + ': ' + uri + ';\n';
   cls += '.lc-' + n + ' { --ic: var(--ic-' + n + '); }\n';

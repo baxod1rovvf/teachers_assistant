@@ -671,7 +671,7 @@ function taApplyStudentTheme(html) {
   if (html.indexOf('id="ta-student-theme"') !== -1) return html;
   if (html.indexOf('ta-login-stage') === -1 && html.indexOf('hwcBegin') === -1) return html;
   const at = html.lastIndexOf('</body>');
-  const style = '<style id="ta-student-theme">' + TA_STUDENT_THEME_CSS + '</style>\n<script id="ta-student-night">' + TA_STUDENT_NIGHT_JS + '</' + 'script>\n';
+  const style = '<style id="ta-student-theme">' + TA_STUDENT_THEME_CSS + '</style>\n';
   return at === -1 ? html + style : html.slice(0, at) + style + html.slice(at);
 }
 function downloadFile(filename, content) {
@@ -985,7 +985,7 @@ function setTeacherName(v) {
 const LS_THEME = 'ta_theme';
 
 /* Loom has one look, a light one: "The cloth" (2026-12-26) */
-function getTheme() { return 'dark'; }
+function getTheme() { return 'light'; }
 
 function setTheme(t) {
   try { localStorage.setItem(LS_THEME, t); } catch (e) { /* ignore */ }
@@ -995,10 +995,10 @@ function setTheme(t) {
 function applyTheme() {
   const t = getTheme();
   document.body.classList.toggle('light-theme', t === 'light');
-  document.body.classList.add('loom-dark');   // the look is "Dark studio" (2026-12-26): css/tokens.css + css/loom.css
+  document.body.classList.add('loom-room');   // the look is "The classroom" (2026-12-26): css/tokens.css + css/loom.css
   // the phone's status bar (installed app) takes the page colour
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', '#0E1412');
+  if (meta) meta.setAttribute('content', '#BFE0DC');
   const btn = document.getElementById('themeToggleBtn');
   if (btn) {
     btn.innerHTML = t === 'light' ? TA_MOON_SVG : TA_SUN_SVG;
@@ -2910,11 +2910,13 @@ function initWelcomeSplash() {
   setTimeout(function () { (userEl && !userEl.value ? userEl : passEl).focus(); }, 60);
 }
 
-/* The sign-in page's board spells the login as it is typed, square by square (js/board.js). Nothing typed yet: LOOM. */
+/* The sign-in page is the classroom: what you type as your login is written on the blackboard (js/room.js). Nothing typed yet: loom. */
 function taLoginBoard(userEl) {
   const box = document.getElementById('loginBoard');
   if (!box) return;
-  const spell = () => box.setAttribute('data-board', (userEl && userEl.value.trim().slice(0, 24)) || 'LOOM');
+  if (!box.firstChild) box.innerHTML = '<div class="chalkboard" data-board="loom"></div><div class="room-floor"><div class="desk teacher">' + taBooksSvg([0, 1, 2, 5], 3) + '<span class="desk-top"></span><span class="desk-plate"></span></div></div>';
+  const board = box.querySelector('[data-board]');
+  const spell = () => board.setAttribute('data-board', (userEl && userEl.value.trim().slice(0, 24)) || 'loom');
   spell();
   if (userEl) userEl.addEventListener('input', spell);
 }

@@ -2,7 +2,8 @@
    Three ruled lists side by side: IELTS (the groups, each with its colour), Grammar and Dictation (their levels). */
 .cr-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 48px; align-items: start; }
 .cr-card { min-width: 0; }
-.cr-name { margin: 0; padding-bottom: 12px; font-size: 1.5rem; font-weight: 700; border-bottom: 1px solid var(--edge); }
+.cr-head { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--edge); } .cr-icon { font-size: 1.35rem; line-height: 1; color: var(--board); }
+.cr-name { margin: 0; font-family: var(--font-board); font-size: 1.65rem; font-weight: 700; }
 .cr-list { list-style: none; margin: 0; padding: 0; }
 .cr-item { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 10px 6px; border-bottom: 1px solid var(--rule); color: var(--ink); font-size: 1.05rem; font-weight: 600; text-decoration: none; transition: background-color var(--quick) ease; }
 .cr-tint { flex: 0 0 34px; height: 34px; border-radius: var(--r); background: var(--g, var(--paper-3)); }

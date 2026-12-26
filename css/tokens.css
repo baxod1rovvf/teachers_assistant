@@ -1,34 +1,42 @@
-/* Hallmark · macrostructure: app screens (top bar + working pages) · genre: studio dark · theme: custom "Dark studio" · signature: a board of small squares that light up, a colour per group · posture: near-black green, one lime */
-/* ================= LOOM — COLOURS, TYPE, SPACES (2026-12-26) =================
-   The one place where a colour, a typeface or a corner is written down. Everything else uses these names.
-   The look, "Dark studio" (the teacher chose it from three): almost black, one lime for what is open, done or to be pressed,
-   large calm letters. Every group has its own colour (js/board.js), kept for that group everywhere.
-   Typeface (OFL, kept in fonts/): Geologica.
+/* ================= LOOM: COLOURS, TYPE, SPACES (2026-12-26, "The classroom") =================
+   The one place where a colour, a typeface or a corner is written down. Everything else uses these names. The direction is in DESIGN.md:
+   the teacher's own classroom. A wall, a green blackboard, wooden desks, white paper; chalk yellow only for the main button.
+   Typefaces (OFL, kept in fonts/): Sofia Sans; Sofia Sans Condensed on the blackboard and on desks.
    'Loom Icons' (made by tools/make-icon-font.py) draws every emoji of the interface as a line icon, in the colour of the words. */
-@font-face { font-family: 'Geologica'; src: url(../fonts/geologica-latin.woff2) format('woff2'); font-weight: 300 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Geologica'; src: url(../fonts/geologica-latin-ext.woff2) format('woff2'); font-weight: 300 800; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: 'Geologica'; src: url(../fonts/geologica-cyrillic.woff2) format('woff2'); font-weight: 300 800; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Sofia Sans'; src: url(../fonts/sofia-sans-latin.woff2) format('woff2'); font-weight: 1 1000; font-display: swap; unicode-range: U+0000-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212; }
+@font-face { font-family: 'Sofia Sans'; src: url(../fonts/sofia-sans-latin-ext.woff2) format('woff2'); font-weight: 1 1000; font-display: swap; unicode-range: U+0100-0130, U+0132-0151, U+0154-0192, U+0218-021B, U+02C7, U+1E80-1E9E, U+1EF2-1EF3; }
+@font-face { font-family: 'Sofia Sans'; src: url(../fonts/sofia-sans-cyrillic.woff2) format('woff2'); font-weight: 1 1000; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116; }
+@font-face { font-family: 'Sofia Sans Condensed'; src: url(../fonts/sofia-sans-condensed-latin.woff2) format('woff2'); font-weight: 1 1000; font-display: swap; unicode-range: U+0000-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212; }
+@font-face { font-family: 'Sofia Sans Condensed'; src: url(../fonts/sofia-sans-condensed-latin-ext.woff2) format('woff2'); font-weight: 1 1000; font-display: swap; unicode-range: U+0100-0130, U+0132-0151, U+0154-0192, U+0218-021B, U+02C7, U+1E80-1E9E, U+1EF2-1EF3; }
+@font-face { font-family: 'Sofia Sans Condensed'; src: url(../fonts/sofia-sans-condensed-cyrillic.woff2) format('woff2'); font-weight: 1 1000; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116; }
 @font-face { font-family: 'Loom Icons'; src: url(../fonts/loom-icons.woff2) format('woff2'); font-weight: 400 900; font-display: block; unicode-range: U+21A9,U+21AA,U+21B6,U+21BB,U+231B,U+23CE,U+23ED,U+23F0,U+23F1,U+23F3,U+23F8,U+23F9,U+25B6,U+2600,U+2601,U+2605,U+2695,U+2696,U+2699,U+26A0,U+26A1,U+26AA,U+26BD,U+2702,U+2705,U+2709,U+270B,U+270D,U+270E,U+270F,U+2713,U+2714,U+2715,U+2716,U+2717,U+2728,U+274C,U+2753,U+2764,U+2795,U+27A1,U+2B05,U+2B06,U+2B07,U+2B0C,U+2B50,U+FE0F,U+1F0CF,U+1F195,U+1F300,U+1F308,U+1F30D,U+1F310,U+1F319,U+1F31F,U+1F331,U+1F334,U+1F340,U+1F37D,U+1F381,U+1F389,U+1F392,U+1F393,U+1F399,U+1F3A4,U+1F3A7,U+1F3A8,U+1F3AC,U+1F3AE,U+1F3AF,U+1F3B2,U+1F3B4,U+1F3B5,U+1F3C1,U+1F3C3,U+1F3C5,U+1F3C6,U+1F3CE,U+1F3D6,U+1F3D9,U+1F3E0,U+1F3EB,U+1F3F7,U+1F422,U+1F43E,U+1F440,U+1F441,U+1F449,U+1F44B,U+1F44F,U+1F455,U+1F464,U+1F465,U+1F467,U+1F468,U+1F469,U+1F480,U+1F4A1,U+1F4AA,U+1F4AC,U+1F4BC,U+1F4BE,U+1F4C1,U+1F4C4,U+1F4C5,U+1F4C6,U+1F4C8,U+1F4CA,U+1F4CB,U+1F4CC,U+1F4CE,U+1F4D6,U+1F4D7,U+1F4D8,U+1F4DA,U+1F4DC,U+1F4DD,U+1F4E1,U+1F4E4,U+1F4E5,U+1F4E7,U+1F4E8,U+1F4EE,U+1F4F1,U+1F4F2,U+1F4F6,U+1F4F7,U+1F4F8,U+1F500,U+1F501,U+1F504,U+1F507,U+1F508,U+1F50A,U+1F50B,U+1F50C,U+1F50D,U+1F50E,U+1F510,U+1F511,U+1F512,U+1F513,U+1F514,U+1F517,U+1F522,U+1F524,U+1F525,U+1F534,U+1F550,U+1F58A,U+1F5A5,U+1F5A8,U+1F5BC,U+1F5C2,U+1F5C4,U+1F5D1,U+1F5D3,U+1F5E3,U+1F5FA,U+1F634,U+1F642,U+1F680,U+1F686,U+1F697,U+1F6A7,U+1F6A9,U+1F6AA,U+1F6AB,U+1F6CD,U+1F6E0,U+1F7E1,U+1F7E2,U+1F916,U+1F91D,U+1F947,U+1F948,U+1F949,U+1F96B,U+1F9D1,U+1F9D2,U+1F9E9,U+1F9EA,U+1F9ED,U+1F9F1,U+1F9F6,U+1F9F9,U+1F9FA,U+1F9FC,U+1F9FE,U+1FA7A,U+1FA99,U+1FAAA,U+1FAE7,U+200D; }
 
 :root {
+  /* the room */
+  --wall: #BFE0DC; --skirt: #FFFFFF; --floor: #EAD3AE; --floor-line: #D8BB8E;
+  --wood: #E2B277; --wood-2: #C98F50; --wood-3: #96642F; --on-wood: #2A1605; --iron: #3B4A54;
+  --boards: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 484' preserveAspectRatio='none' stroke='%23D8BB8E' stroke-width='2'%3E%3Cpath d='M10 0L-1115 484'/%3E%3Cpath d='M80 0L-920 484'/%3E%3Cpath d='M150 0L-725 484'/%3E%3Cpath d='M220 0L-530 484'/%3E%3Cpath d='M290 0L-335 484'/%3E%3Cpath d='M360 0L-140 484'/%3E%3Cpath d='M430 0L54 484'/%3E%3Cpath d='M500 0L249 484'/%3E%3Cpath d='M570 0L444 484'/%3E%3Cpath d='M640 0L640 484'/%3E%3Cpath d='M710 0L835 484'/%3E%3Cpath d='M780 0L1030 484'/%3E%3Cpath d='M850 0L1225 484'/%3E%3Cpath d='M920 0L1420 484'/%3E%3Cpath d='M990 0L1615 484'/%3E%3Cpath d='M1060 0L1810 484'/%3E%3Cpath d='M1130 0L2005 484'/%3E%3Cpath d='M1200 0L2200 484'/%3E%3Cpath d='M1270 0L2395 484'/%3E%3C/svg%3E");
+  --room-floor: linear-gradient(transparent 104px, var(--skirt) 104px 114px, transparent 114px), var(--boards) center 114px / max(100%, 1280px) calc(100% - 114px) no-repeat, linear-gradient(transparent 114px, var(--floor) 114px);   /* the Dashboard's floor: the first desks stand against the wall */
   /* page and words */
-  --paper: #0E1412; --paper-2: #1A2320; --paper-3: #26322E; --sheet: #151D1A;
-  --ink: #EEF5F0; --ink-2: #B9C7C0; --muted: #94A59C; --rule: #25312C; --rule-2: #3A4943; --edge: #64776E;
-  /* colours. The full ones carry dark words (--on-lime); the -soft ones are dark, for a tinted ground */
-  --lime: #C6F36B; --lime-2: #D8FA95; --lime-soft: #232F1C; --on-lime: #12200A;
-  --sun: #FFD15C; --sun-2: #202B27; --sun-soft: #322A14;
-  --emerald: #7BE3B0; --emerald-soft: #173026;
-  --amber: #FFD15C; --amber-soft: #322A14;
-  --madder: #FF9485; --madder-soft: #3A1D19;
-  --indigo: #8DB8FF; --indigo-soft: #1B2942;
-  --rose: #FF9CC2; --teal: #6FDAE0; --clay: #FFB27A; --plum: #C9A6FF;
-  --veil: rgba(3, 7, 5, 0.72);
+  --paper: #BFE0DC; --paper-2: #EDF5F3; --paper-3: #DAE8E5; --sheet: #FFFFFF;
+  --ink: #17323A; --ink-2: #38545C; --muted: #405A61; --rule: #D3DFDD; --rule-2: #AFC4C2; --edge: #6B858A;
+  /* colours. The full ones carry white words (--on-board); the -soft ones are pale, for a tinted ground.
+     --board: the blackboard: what is open, done, a link. --sun: chalk yellow, the main button (dark words, --on-sun). */
+  --board: #1F5A4A; --board-2: #17493B; --board-soft: #DCEEE5; --on-board: #FFFFFF; --chalk: #E6F0E8;
+  --sun: #F1B82D; --sun-2: #E2A616; --sun-soft: #FFF1CC; --on-sun: #231700;
+  --emerald: #17694A; --emerald-soft: #DDF1E6;
+  --amber: #865400; --amber-soft: #FFF1CC;
+  --madder: #A92C17; --madder-soft: #FCE4DE;
+  --indigo: #23609F; --indigo-soft: #E0ECF8;
+  --rose: #A83768; --teal: #0D6E78; --clay: #A04D10; --plum: #6A4C93;
+  --veil: rgba(16, 38, 44, 0.55);
   /* type */
-  --font-text: 'Loom Icons', 'Geologica', 'Segoe UI', system-ui, sans-serif;
+  --font-text: 'Loom Icons', 'Sofia Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-board: 'Loom Icons', 'Sofia Sans Condensed', 'Arial Narrow', 'Segoe UI', sans-serif;
   --font-title: var(--font-text);
   /* corners, shadows, movement */
-  --r: 10px; --r-2: 16px;
-  --lift: 0 0 0 1px var(--rule-2), 0 24px 60px -16px rgba(0, 0, 0, 0.8);
+  --r: 5px; --r-2: 8px;
+  --lift: 0 0 0 1px var(--rule-2), 0 18px 40px -14px rgba(16, 38, 44, 0.45);
   --ease: cubic-bezier(.2, .7, .2, 1); --quick: .14s; --slide: .26s;
   --bar-h: 64px;
 
@@ -36,17 +44,17 @@
   --surface-page: var(--paper); --surface: var(--sheet); --surface-sunken: var(--paper-2); --surface-2: var(--sheet); --surface-1: var(--sheet);
   --border: var(--rule); --border-line: var(--rule); --line: var(--rule-2); --glass-edge: var(--rule); --glass-blur: none;
   --ink-soft: var(--ink-2); --ink-faint: var(--muted); --text-muted: var(--muted);
-  --brand: var(--lime); --brand-strong: var(--lime-2); --brand-soft: var(--lime-soft); --on-brand: var(--on-lime); --grad-brand: var(--lime);
-  --success: var(--emerald); --success-surface: var(--emerald-soft); --on-success: var(--on-lime);
+  --brand: var(--board); --brand-strong: var(--board-2); --brand-soft: var(--board-soft); --on-brand: var(--on-board); --grad-brand: var(--board);
+  --success: var(--emerald); --success-surface: var(--emerald-soft); --on-success: var(--on-board);
   --warning: var(--amber); --warning-surface: var(--amber-soft);
-  --danger: var(--madder); --danger-surface: var(--madder-soft); --on-danger: var(--on-lime);
-  --celebrate: var(--sun); --on-celebrate: var(--on-lime);
+  --danger: var(--madder); --danger-surface: var(--madder-soft); --on-danger: var(--on-board);
+  --celebrate: var(--sun); --on-celebrate: var(--on-sun);
   --accent-green: var(--emerald); --air-moss: var(--emerald); --air-red: var(--madder); --air-moss-soft: var(--emerald-soft);
-  --c-red: var(--madder); --c-orange: var(--clay); --c-yellow: var(--sun); --c-green: var(--emerald); --c-teal: var(--teal);
+  --c-red: var(--madder); --c-orange: var(--clay); --c-yellow: var(--amber); --c-green: var(--emerald); --c-teal: var(--teal);
   --c-blue: var(--indigo); --c-purple: var(--plum); --c-pink: var(--rose);
   --category-blue: var(--indigo); --category-teal: var(--teal); --category-violet: var(--plum); --category-amber: var(--amber);
   --category-rose: var(--rose); --category-green: var(--emerald); --category-cyan: var(--teal); --category-orange: var(--clay);
-  --category-coral: var(--madder); --category-pink: var(--rose); --on-category: var(--on-lime);
+  --category-coral: var(--madder); --category-pink: var(--rose); --on-category: var(--on-board);
   --radius-sm: var(--r); --radius-md: var(--r); --radius-lg: var(--r-2); --radius-xl: var(--r-2);
   --shadow-sm: none; --shadow-md: none; --shadow-lg: var(--lift); --shadow-brand: none; --shadow-celebrate: none;
   --bounce: var(--ease); --pop: 0;
@@ -54,11 +62,11 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { min-height: 100%; overflow-x: clip; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { background: var(--paper); color: var(--ink); min-height: 100vh; font-family: var(--font-text); line-height: 1.5; color-scheme: dark; -webkit-font-smoothing: antialiased; }
+body { background: var(--paper); color: var(--ink); min-height: 100vh; font-family: var(--font-text); line-height: 1.5; color-scheme: light; -webkit-font-smoothing: antialiased; }
 button, input, select, textarea, optgroup { font-family: inherit; }
-h1, h2, h3 { text-wrap: balance; font-family: var(--font-title); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; overflow-wrap: anywhere; }
-::selection { background: var(--lime); color: var(--on-lime); }
-:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+h1, h2, h3 { text-wrap: balance; font-family: var(--font-title); font-weight: 700; line-height: 1.15; letter-spacing: -.012em; overflow-wrap: anywhere; }
+::selection { background: var(--board); color: var(--on-board); }
+:focus-visible { outline: 2px solid var(--board); outline-offset: 2px; }
 /* pictures of words and prizes stay in colour */
 .emoji-pic { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

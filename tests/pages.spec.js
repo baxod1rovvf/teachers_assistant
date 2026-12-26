@@ -191,21 +191,21 @@ test('top bar: 6 sections in the middle, the one you\'re in has the coloured cir
   await page.goto('/index.html');
   await page.waitForTimeout(1500);
   await hideNotices(page);
-  // icons only (the names show when you point at one)
   expect(await page.locator('#taTopbar .tb-tab').evaluateAll(l => l.map(a => a.title))).toEqual(['Dashboard', 'Create', 'Course', 'My Exercises', 'Statistics', 'Students']);
   await expect(page.locator('#taTopbar .tb-name')).toHaveText(['Dashboard', 'Create', 'Course', 'My Exercises', 'Statistics', 'Students']);
   for (const id of ['#quickSearchBtn', '#taTopbar [data-tab="settings"]', '#tbAvatarBtn']) await expect(page.locator(id)).toBeVisible();
   await expect(page.locator('#mainSidebar')).toHaveCount(0);
   await expect(page.locator('#soundToggleBtn')).toHaveCount(0);   // no sound button
-  // one look only, "Dark studio" (2026-12-26): no design picker, no day/night button
+  // one look only, "The classroom" (2026-12-26): no design picker, no day/night button
   await expect(page.locator('#designPickerBtn, .design-option, .style-option, #themeToggleBtn')).toHaveCount(0);
-  await expect(page.locator('body')).toHaveClass(/loom-dark/);
-  expect(await page.locator('meta[name="theme-color"]').getAttribute('content')).toBe('#0E1412');
-  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(14, 20, 18)');
-  expect(await page.locator('h2').first().evaluate(el => getComputedStyle(el).fontFamily)).toContain('Geologica');
-  // in the middle, and fixed at the top
+  await expect(page.locator('body')).toHaveClass(/loom-room/);
+  expect(await page.locator('meta[name="theme-color"]').getAttribute('content')).toBe('#BFE0DC');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(191, 224, 220)');
+  expect(await page.locator('h2').first().evaluate(el => getComputedStyle(el).fontFamily)).toContain('Sofia Sans');
+  // on the right, beside the tools, and fixed at the top
   const nav = await page.locator('#taTabNav').boundingBox();
-  expect(Math.abs(nav.x + nav.width / 2 - 650)).toBeLessThan(40);
+  expect(nav.x + nav.width).toBeLessThanOrEqual((await page.locator('#quickSearchBtn').boundingBox()).x);
+  expect(nav.x).toBeGreaterThan(400);
   await page.mouse.wheel(0, 600);
   await page.waitForTimeout(200);
   expect((await page.locator('#taTopbar').boundingBox()).y).toBe(0);
@@ -213,7 +213,7 @@ test('top bar: 6 sections in the middle, the one you\'re in has the coloured cir
   const iconAt = tab => page.evaluate(t => { const r = document.querySelector('.tb-tab[data-tab="' + t + '"]').getBoundingClientRect(); return Math.round(r.left + r.width / 2); }, tab);
   await expect(page.locator('.tb-tab[data-tab="main"]')).toHaveClass(/active/);
   expect(Math.abs(await circleAt() - await iconAt('main'))).toBeLessThan(3);
-  // switching: the circle travels to the new section
+  // switching: the red line travels to the new section
   await page.locator('.tb-tab[data-tab="myexercises"]').click();
   await expect(page.locator('#panel-myexercises')).toHaveClass(/active/, { timeout: 8000 });
   await expect(page.locator('.tb-tab[data-tab="myexercises"]')).toHaveClass(/active/);

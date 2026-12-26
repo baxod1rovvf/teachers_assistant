@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard — Loom</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0E1412">
+<meta name="theme-color" content="#BFE0DC">
 <link rel="icon" href="images/app/favicon-ta-64.png" type="image/png">
 <link rel="apple-touch-icon" href="images/app/icon-ta-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Loom">
 <!-- Shared by every page: accounts must load first (it scopes this browser's storage to the signed-in teacher). -->
-<script src="js/accounts.js?v=20261226b"></script>
-<script src="js/i18n.js?v=20261226b"></script>
-<script src="js/sync.js?v=20261226b"></script>
-<link rel="stylesheet" href="css/tokens.css?v=20261226b">
-<link rel="stylesheet" href="css/style.css?v=20261226b">
-<link rel="stylesheet" href="css/icons.css?v=20261226b">
-<link rel="stylesheet" href="css/loom.css?v=20261226b">
-<script src="js/board.js?v=20261226b"></script>
+<script src="js/accounts.js?v=20261226d"></script>
+<script src="js/i18n.js?v=20261226d"></script>
+<script src="js/sync.js?v=20261226d"></script>
+<link rel="stylesheet" href="css/tokens.css?v=20261226d">
+<link rel="stylesheet" href="css/style.css?v=20261226d">
+<link rel="stylesheet" href="css/icons.css?v=20261226d">
+<link rel="stylesheet" href="css/loom.css?v=20261226d">
+<script src="js/room.js?v=20261226d"></script>
 </head>
 <body>
 
@@ -58,23 +58,21 @@
 
   <!-- ================= MAIN (landing) ================= -->
   <div class="panel" id="panel-main">
-    <div class="hero-card">
-      <div class="hero-content">
-        <h1 id="mainGreetingTitle">Good evening, <span id="mainGreetingName">Toxirjon</span></h1>
-        <p class="hero-date" id="heroEyebrow"></p>
+    <!-- The classroom: the wall (lessons, blackboard, groups) and a desk per student (js/pages/main.js, css/loom.css) -->
+    <div class="room" id="dashRoom">
+      <div class="room-wall">
+        <div class="room-hello">
+          <p id="mainGreetingTitle">Good evening, <span id="mainGreetingName">Toxirjon</span></p>
+          <p class="hero-date" id="heroEyebrow"></p>
+        </div>
+        <section class="room-paper room-next" id="roomNext" aria-label="Next lessons"></section>
+        <section class="chalkboard room-board" id="roomBoard" aria-live="polite"></section>
+        <section class="room-paper room-groups" id="roomGroups" aria-label="Groups"></section>
       </div>
-      <div class="hero-block">
-        <div class="hero-next" id="heroNext" hidden></div>
-      </div>
+      <div class="room-floor" id="roomDesks"></div>
     </div>
 
     <div class="main-dashboard-row">
-      <section class="dash-looms">
-        <h2 class="wv-title">Who has done what</h2>
-        <p class="wv-lead">Every column is a student, every row an exercise. A coloured mark means it is done.</p>
-        <div id="dashLooms"></div>
-      </section>
-      <div class="dash-side">
         <section class="main-block-lessons">
           <div class="dash-card-head">
             <h2 class="dash-card-title">Upcoming Lessons</h2>
@@ -88,7 +86,6 @@
           <div class="results-stat-card"><div class="results-stat-value" id="dashStatExercises">—</div><div class="results-stat-label">Exercises created</div></div>
           <div class="results-stat-card"><div class="results-stat-value" id="dashStatResults">—</div><div class="results-stat-label">Students' overall results</div></div>
         </div>
-      </div>
     </div>
   </div>
 
@@ -135,9 +132,9 @@
   </div>
 </div>
 
-<script src="js/skill-bands.js?v=20261226b"></script>
-<script src="js/common.js?v=20261226b"></script>
-<script src="js/pages/main.js?v=20261226b"></script>
-<script type="module" src="js/firebase.js?v=20261226b"></script>
+<script src="js/skill-bands.js?v=20261226d"></script>
+<script src="js/common.js?v=20261226d"></script>
+<script src="js/pages/main.js?v=20261226d"></script>
+<script type="module" src="js/firebase.js?v=20261226d"></script>
 </body>
 </html>

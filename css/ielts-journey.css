@@ -39,7 +39,7 @@
 .sk-ghead-name h3 { font-weight: 700; font-size: 1.8rem; margin: 0; overflow-wrap: anywhere; }
 .sk-tabs { display: flex; gap: 24px; margin: 0 0 20px; border-bottom: 1px solid var(--rule-2); }
 .sk-tab { min-height: 44px; padding: 8px 2px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink-2); font: 600 1rem/1.2 var(--font-text); cursor: pointer; }
-.sk-tab.active { color: var(--ink); border-bottom-color: var(--lime); } .sk-tab:hover { color: var(--ink); }
+.sk-tab.active { color: var(--ink); border-bottom-color: var(--board); } .sk-tab:hover { color: var(--ink); }
 .sk-tab:focus-visible { outline: 1px solid var(--brand); outline-offset: 2px; }
 /* Progress */
 .sk-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 14px; font-size: .85rem; font-weight: 700; color: var(--ink-soft); }
@@ -140,7 +140,7 @@
 
 /* ---------- the Journey: the 20 steps as a ruled list, two columns on computers (1–10, 11–20) (2026-12-26) ----------
    A row: the step's name and topic, and at the end a dot per part — green when half of the group has done it. */
-.sk-path { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--rule-2); }
+.sk-path { display: grid; grid-template-columns: minmax(0, 1fr); }
 .sk-row { position: relative; display: flex; align-items: center; gap: 16px; min-height: 76px; padding: 8px 0; border-bottom: 1px solid var(--rule); min-width: 0; }
 .sk-node-wrap { flex: 1 1 auto; min-width: 0; }
 .sk-node { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 6px 8px; border: 0; border-radius: var(--r); background: none; color: var(--ink); font: inherit; text-align: left; position: relative; }
@@ -152,13 +152,13 @@ button.sk-node { cursor: pointer; transition: background-color var(--quick) ease
 .sk-node-tag { grid-column: 1 / -1; font-size: .84rem; color: var(--ink-2); } .sk-node-tag.done { color: var(--emerald); font-weight: 600; }
 .sk-node-check, .sk-seg, .sk-flag { display: none; }
 .sk-track { display: flex; gap: 6px; flex: 0 0 auto; }
-.sk-dot { width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 50%; background: var(--sheet); color: var(--on-lime); font: 700 .85rem/1 var(--font-text); }
+.sk-dot { width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 50%; background: var(--sheet); color: var(--on-board); font: 700 .85rem/1 var(--font-text); }
 button.sk-dot { cursor: pointer; } button.sk-dot:hover { border-color: var(--ink); background: var(--paper-2); }
 .sk-dot.done, button.sk-dot.done:hover { background: var(--emerald); border-color: var(--emerald); } .sk-dot.soon { opacity: .5; border-style: dashed; }
 .sk-row.skipped :is(.sk-node-text b, .sk-node-emoji) { color: var(--muted); } .sk-row.skipped .sk-dot:not(.done) { border-color: var(--rule-2); }
-.sk-row.focus, .sk-row.focus * { color: var(--on-lime); } .sk-row.focus .sk-dot { background: none; border-color: var(--on-lime); } .sk-row.focus .sk-dot.done { background: var(--on-lime); }
-.sk-row.focus { background: var(--lime); border-color: var(--lime); border-radius: var(--r); padding: 12px 12px 12px 4px; margin: -1px 0 0; }
-.sk-row.focus .sk-node:hover { background: var(--lime-2); } .sk-row.focus :is(.sk-node-text > span, .sk-node-emoji) { color: var(--on-lime); }
+.sk-row.focus, .sk-row.focus * { color: var(--on-board); } .sk-row.focus .sk-dot { background: none; border-color: var(--on-board); } .sk-row.focus .sk-dot.done { background: var(--on-board); }
+.sk-row.focus { background: var(--board); border-color: var(--board); border-radius: var(--r); padding: 12px 12px 12px 4px; margin: -1px 0 0; }
+.sk-row.focus .sk-node:hover { background: var(--board-2); } .sk-row.focus :is(.sk-node-text > span, .sk-node-emoji) { color: var(--on-board); }
 .sk-teach-tag { display: block; padding: 0 8px; font-weight: 700; font-size: .92rem; color: var(--ink); }
 .sk-level-chip { flex-shrink: 0; font-size: .95rem; color: var(--ink-2); }
 @media (min-width: 1080px) { .sk-path { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(10, auto); grid-auto-flow: column; column-gap: 56px; } }

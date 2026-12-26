@@ -123,11 +123,11 @@ test('changing a group renames its lessons and drops unticked days; deleting it 
   await expect(page.locator('.group-block', { hasText: 'Target A2' })).toBeVisible();
 });
 
-test('profile: the top bar\'s picture opens a menu — name + language, change picture, log out; the Dashboard shows the laptop animation', async ({ page, context }) => {
+test('profile: the top bar\'s picture opens a menu — name + language, change picture, log out; the Dashboard shows the date', async ({ page, context }) => {
   await prepare(context);
   await open(page, 'index.html');
   await expect(page.locator('.hero-account-chip')).toHaveCount(0);
-  await expect(page.locator('#heroEyebrow')).toContainText(/session/i);   // the date line over the greeting (2026-11-07)
+  await expect(page.locator('#heroEyebrow')).toContainText(String(new Date().getFullYear()));   // the date line over the greeting (2026-11-07)
   await expect(page.locator('#taTopbar .tb-brand')).toContainText(/loom/i);
   await page.locator('#tbAvatarBtn').click();
   await expect(page.locator('#tbProfileMenu')).toBeVisible();
