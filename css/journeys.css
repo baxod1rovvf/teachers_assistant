@@ -40,7 +40,7 @@
 :is(#ieltsWrap, #grammarWrap, #dictationWrap) .gr-level-open { all: unset; cursor: pointer; font-weight: 700; font-size: 1.02rem; color: var(--ink); line-height: 1.25; }
 :is(#ieltsWrap, #grammarWrap, #dictationWrap) .gr-level-open::after { content: ''; position: absolute; inset: 0; border-radius: var(--r); }
 :is(#ieltsWrap, #grammarWrap, #dictationWrap) .gr-level-open:focus-visible::after { outline: 1px solid var(--brand); outline-offset: 2px; }
-:is(#ieltsWrap, #grammarWrap, #dictationWrap) :is(.gr-level, .dct-level):not(.soon):hover { background: var(--saffron-soft); }
+:is(#ieltsWrap, #grammarWrap, #dictationWrap) :is(.gr-level, .dct-level):not(.soon):hover { background: var(--paper-2); }
 :is(#ieltsWrap, #grammarWrap, #dictationWrap) .gr-level-sub { font-size: .85rem; font-weight: 600; color: var(--ink-soft); }
 :is(#ieltsWrap, #grammarWrap, #dictationWrap) :is(.gr-level, .dct-level).soon { opacity: .62; }
 :is(#ieltsWrap, #grammarWrap, #dictationWrap) :is(.gr-level, .dct-level).soon .sk-soon-tag { align-self: flex-start; }

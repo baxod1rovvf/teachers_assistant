@@ -763,14 +763,13 @@ async function skDownloadTable() {
     showToast('⚠️ Couldn\'t make the picture in this browser. Try Chrome, or take a screenshot of the table.');
   }
 }
-/* The same table as a PNG (2× for sharp text on phones), with the group's own cloth on top. */
-const SK_PNG = { page: '#F3F6F3', ink: '#2B1423', soft: '#4F3B48', faint: '#675460', rule: '#D7CED3', wine: '#761542',
-  good: ['#D2F1DF', '#006948'], mid: ['#FCEABE', '#8A5600'], low: ['#FFE4E1', '#BA1F1C'] };
+/* The same table as a PNG (2× for sharp text on phones), with a board on top that spells the group in its own colour (js/board.js). */
+const SK_PNG = { page: '#0E1412', ink: '#EEF5F0', soft: '#B9C7C0', faint: '#94A59C', rule: '#25312C', off: '#1A2320', top: '#C6F36B', on: '#12200A',
+  good: ['#173026', '#7BE3B0'], mid: ['#322A14', '#FFD15C'], low: ['#3A1D19', '#FF9485'] };
 async function skDrawTablePng(rows, meta) {
-  try { if (document.fonts && document.fonts.load) await Promise.race([Promise.all([document.fonts.load('750 30px Piazzolla'), document.fonts.load('600 16px "Golos Text"'), document.fonts.load('600 16px "Loom Icons"', '🎧📖✍⏳')]), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* offline */ }
-  const HEAD_F = '"Loom Icons", Piazzolla, Georgia, serif', BODY_F = '"Loom Icons", "Golos Text", sans-serif';
-  const cloth = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = taCloth(meta.group, 120); });
-  const W = 960, PAD = 40, BAND = 72, HEAD_H = 128, COLS_H = 40, ROW_H = 62, FOOT_H = 64;
+  try { if (document.fonts && document.fonts.load) await Promise.race([Promise.all([document.fonts.load('600 30px Geologica'), document.fonts.load('500 16px Geologica'), document.fonts.load('600 16px "Loom Icons"', '🎧📖✍⏳')]), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* offline */ }
+  const HEAD_F = '"Loom Icons", Geologica, sans-serif', BODY_F = HEAD_F;
+  const W = 960, PAD = 40, BAND = 90, HEAD_H = 128, COLS_H = 40, ROW_H = 62, FOOT_H = 64;
   const H = BAND + HEAD_H + COLS_H + rows.length * ROW_H + FOOT_H + 16;
   const S = 2, cv = document.createElement('canvas');
   cv.width = W * S; cv.height = H * S;
@@ -780,15 +779,12 @@ async function skDrawTablePng(rows, meta) {
   const fit = (t, font, max) => { x.font = font; if (x.measureText(t).width <= max) return t; while (t.length > 1 && x.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
   const line = (Y, color, w) => { x.strokeStyle = color; x.lineWidth = w; x.beginPath(); x.moveTo(PAD, Y); x.lineTo(W - PAD, Y); x.stroke(); };
   x.fillStyle = SK_PNG.page; x.fillRect(0, 0, W, H);
-  // the cloth, its figures in the middle of the band
-  if (cloth) {
-    x.save(); x.beginPath(); x.rect(0, 0, W, BAND); x.clip(); x.imageSmoothingEnabled = false;
-    const ch = cloth.height;
-    for (let X = 0; X < W; X += 120) for (let Y = (BAND - ch) / 2 - ch; Y < BAND; Y += ch) if (Y + ch > 0) x.drawImage(cloth, X, Y);
-    x.restore(); x.imageSmoothingEnabled = true;
-  }
-  text(fit(meta.title, '750 34px ' + HEAD_F, W - 2 * PAD - 100), PAD, BAND + 48, '750 34px ' + HEAD_F, SK_PNG.ink);
-  text('loom', W - PAD, BAND + 48, '850 26px ' + HEAD_F, SK_PNG.ink, 'right');
+  // the board: 10-pixel squares, the group's name lit in the group's colour
+  const cells = taBoardCells(meta.group), wide = cells.reduce((m, c) => Math.max(m, c[0] + 1), 0), lit = new Set(cells.map(c => (c[0] + Math.round((W / 10 - wide) / 2)) + ',' + (c[1] + 1)));
+  const tint = taGroupColour(meta.group);
+  for (let r = 0; r < BAND / 10; r++) for (let c = 0; c < W / 10; c++) { x.fillStyle = lit.has(c + ',' + r) ? tint : SK_PNG.off; x.fillRect(c * 10 + 1, r * 10 + 1, 8, 8); }
+  text(fit(meta.title, '600 34px ' + HEAD_F, W - 2 * PAD - 100), PAD, BAND + 48, '600 34px ' + HEAD_F, SK_PNG.ink);
+  text('loom', W - PAD, BAND + 48, '700 26px ' + HEAD_F, SK_PNG.ink, 'right');
   text(meta.group + '  ·  ' + meta.date, PAD, BAND + 88, '500 17px ' + BODY_F, SK_PNG.soft);
   // columns
   const colX = { place: PAD + 4, name: PAD + 48 }, cellW = 122, ovW = 126, gap = 8;
@@ -806,14 +802,14 @@ async function skDrawTablePng(rows, meta) {
     if (!v) { text('—', X + w / 2, mid, '500 18px ' + BODY_F, SK_PNG.faint, 'center'); return; }
     if (v.pending) { text('⏳', X + w / 2, mid - (sub ? 8 : 0), '500 20px ' + BODY_F, SK_PNG.faint, 'center'); if (sub) text(sub, X + w / 2, mid + 14, '500 13px ' + BODY_F, SK_PNG.faint, 'center'); return; }
     const c = SK_PNG[skBandColour(v.band)];
-    x.fillStyle = strong ? c[1] : c[0]; x.fillRect(X, cy, w, h);
-    const col = strong ? '#FBF4F6' : c[1];
-    text(String(v.band), X + w / 2, mid - (sub ? 8 : 0), '750 25px ' + HEAD_F, col, 'center');
+    x.fillStyle = strong ? c[1] : c[0]; x.beginPath(); if (x.roundRect) x.roundRect(X, cy, w, h, 8); else x.rect(X, cy, w, h); x.fill();
+    const col = strong ? SK_PNG.on : c[1];
+    text(String(v.band), X + w / 2, mid - (sub ? 8 : 0), '600 25px ' + HEAD_F, col, 'center');
     if (sub) text(sub, X + w / 2, mid + 14, '500 13px ' + BODY_F, col, 'center');
   };
   rows.forEach(r => {
     const mid = y + ROW_H / 2;
-    text(String(r.place), colX.place, mid, (r.place <= 3 ? '800 26px ' : '600 18px ') + HEAD_F, r.place <= 3 ? SK_PNG.wine : SK_PNG.soft);
+    text(String(r.place), colX.place, mid, (r.place <= 3 ? '700 26px ' : '600 18px ') + HEAD_F, r.place <= 3 ? SK_PNG.top : SK_PNG.soft);
     text(fit(r.name, '600 18px ' + BODY_F, skX[0] - colX.name - 12), colX.name, mid, '600 18px ' + BODY_F, SK_PNG.ink);
     SK_TABLE_SKILLS.forEach((k, j) => drawCell(r[k], skX[j], cellW, r[k] ? r[k].raw : ''));
     drawCell(r.overallPending ? { pending: true } : r.overall === null ? null : { band: r.overall }, ovX, ovW, r.cefr, true);

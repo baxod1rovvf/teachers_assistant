@@ -2,8 +2,8 @@
    "Mountain Air" look: frosted cards, dark pill buttons. Phone first. The language switch, the step dots, the numbered rules,
    the signature pad and the camera circle. */
 #skBody .ag-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
-#skBody .ag-banner { margin: 0 auto 0 0; padding: 6px 14px; border-radius: var(--r); background: var(--saffron-soft); color: var(--amber);
-  border: 1px solid var(--saffron); font-weight: 700; font-size: .9rem; }
+#skBody .ag-banner { margin: 0 auto 0 0; padding: 6px 14px; border-radius: var(--r); background: var(--sun-soft); color: var(--amber);
+  border: 1px solid var(--sun); font-weight: 700; font-size: .9rem; }
 #skBody .ag-lang { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--r); background: var(--surface);
   border: 1px solid var(--rule); box-shadow: none; }
 #skBody .ag-lang button { min-height: 44px; padding: 6px 16px; border: 0; border-radius: var(--r); background: transparent;
@@ -12,9 +12,9 @@
 #skBody .ag-lang button:focus-visible { outline: 1px solid var(--emerald); outline-offset: 2px; }
 #skBody .ag-title { margin: 0; text-align: center; font-size: 1.55rem; line-height: 1.25; overflow-wrap: anywhere; }
 #skBody .ag-dots { display: flex; justify-content: center; gap: 8px; margin-top: -8px; }
-#skBody .ag-dots span { width: 10px; height: 10px; border-radius: var(--r); background: var(--rule); transition: width .2s ease; }
+#skBody .ag-dots span { width: 10px; height: 10px; border-radius: var(--r); background: var(--rule); }
 #skBody .ag-dots span.done { background: var(--emerald); }
-#skBody .ag-dots span.on { width: 26px; background: var(--ink); }
+#skBody .ag-dots span.on { background: var(--ink); }
 #skBody .ag-card { width: min(560px, 100%); margin: 0 auto; }
 #skBody .ag-lead { margin: 0 0 14px; line-height: 1.5; color: var(--ink-2); }
 

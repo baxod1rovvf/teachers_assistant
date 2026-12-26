@@ -19,14 +19,13 @@ function renderMainGreeting() {
   if (eb) eb.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   renderHeroNext();
 }
-/* The cloth beside the greeting is the next lesson's group's own (js/cloth.js), with a label sewn on it: when, and which group.
-   No lessons in the schedule: the teacher's own cloth, without a label. */
+/* The block beside the greeting: the next lesson, in lime. No lessons in the schedule: no block. */
 function renderHeroNext() {
   const el = document.getElementById('heroNext');
   if (!el || typeof getNextLessonOccurrences !== 'function') return;
   const o = getNextLessonOccurrences(1)[0];
-  const cloth = el.closest('.hero-cloth');
-  if (cloth) { cloth.setAttribute('data-cloth-size', '180'); cloth.setAttribute('data-cloth', o ? (o.entry.group || 'Lesson') : getTeacherName()); }
+  const card = el.closest('.hero-card');
+  if (card) card.classList.toggle('no-next', !o);
   if (!o) { el.hidden = true; return; }
   const day = o.date.toDateString() === new Date().toDateString() ? '' : SCHEDULE_DAY_SHORT[o.date.getDay()] + ' ';
   el.innerHTML = '<small>Next class on schedule</small><b>' + escapeForHtml(day + formatTimeDisplay(o.entry.time)) + '</b>' +
@@ -182,7 +181,7 @@ function renderLooms() {
   if (!wrap) return;
   const groups = getStudentGroups();
   if (!groups.length) {
-    wrap.innerHTML = '<div class="wv-empty">Add a group and its students, and their cloth grows here with every exercise they finish. <br><button class="mini-btn" type="button" style="margin-top:12px;" onclick="taNavigate(\'students.html\')">➕ Add a group</button></div>';
+    wrap.innerHTML = '<div class="wv-empty">Add a group and its students, and this board lights up with every exercise they finish. <br><button class="mini-btn" type="button" style="margin-top:12px;" onclick="taNavigate(\'students.html\')">➕ Add a group</button></div>';
     return;
   }
   const items = getRecentExercises(), links = taSkillsLinks(), roster = getPointsRoster();
@@ -207,7 +206,7 @@ function renderLooms() {
     if (!st.length) return '<section class="wv">' + head + '<div class="wv-empty">No students in this group yet.</div></section>';
     if (!p.rows.length) return '<section class="wv">' + head + '<div class="wv-empty">Nothing sent to this group yet.</div></section>';
     return '<section class="wv" data-group="' + escapeForHtml(g.id) + '">' + head +
-      '<div class="wv-table" role="table" aria-label="' + escapeForHtml(g.name) + '"><div class="wv-cloth" data-cloth="' + escapeForHtml(g.name) + '" aria-hidden="true"></div>' +
+      '<div class="wv-table" role="table" aria-label="' + escapeForHtml(g.name) + '" data-tint="' + escapeForHtml(g.name) + '">' +
       p.rows.map((row, i) => '<div class="wv-row" role="row"><a class="wv-label" role="rowheader" href="' + escapeForHtml(row.href) + '" onclick="return wvGo(event, this)"><span>' + escapeForHtml(row.title) + '</span></a>' +
         '<div class="wv-line" role="presentation">' + row.cells.map((c, j) => '<div class="wv-cell' + (c === undefined ? ' no' : '') + '" role="cell" data-r="' + i + '" data-s="' + j + '" aria-label="' + escapeForHtml(st[j].name + ', ' + wvSay(c)) + '"></div>').join('') + '</div></div>').join('') +
       '</div><p class="wv-cap">' + wvRestHtml(p) + '</p></section>';

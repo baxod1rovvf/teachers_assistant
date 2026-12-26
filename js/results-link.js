@@ -65,8 +65,8 @@
   function render() {
     var rows = rowsOut(), waiting = rows.some(function (x) { return pending(x.r.writing); });
     var avg = skOverall(rows.map(function (x) { return x.overall; }));
-    var date = new Date(data.sharedAt || Date.now()), band = document.getElementById('skCloth');
-    if (band && data.group) band.setAttribute('data-cloth', data.group);
+    var date = new Date(data.sharedAt || Date.now()), band = document.getElementById('skBoard');
+    if (band && data.group) { band.setAttribute('data-tint', data.group); band.setAttribute('data-board', data.group); }
     var head = '<div class="sk-rt-head"><div class="sk-rt-brand" translate="no">loom</div>' +
       '<div class="sk-rt-title">🏆 Step ' + esc(data.stepNo) + ' · ' + esc(data.theme) + '</div>' +
       '<div class="sk-rt-meta"><span translate="no">👥 ' + esc(data.group) + '</span>' + (isNaN(date) ? '' : '<span>📅 ' + esc(date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })) + '</span>') + '</div>' +

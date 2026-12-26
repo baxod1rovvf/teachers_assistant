@@ -671,7 +671,7 @@ function taApplyStudentTheme(html) {
   if (html.indexOf('id="ta-student-theme"') !== -1) return html;
   if (html.indexOf('ta-login-stage') === -1 && html.indexOf('hwcBegin') === -1) return html;
   const at = html.lastIndexOf('</body>');
-  const style = '<style id="ta-student-theme">' + TA_STUDENT_THEME_CSS + '</style>\n';
+  const style = '<style id="ta-student-theme">' + TA_STUDENT_THEME_CSS + '</style>\n<script id="ta-student-night">' + TA_STUDENT_NIGHT_JS + '</' + 'script>\n';
   return at === -1 ? html + style : html.slice(0, at) + style + html.slice(at);
 }
 function downloadFile(filename, content) {
@@ -985,7 +985,7 @@ function setTeacherName(v) {
 const LS_THEME = 'ta_theme';
 
 /* Loom has one look, a light one: "The cloth" (2026-12-26) */
-function getTheme() { return 'light'; }
+function getTheme() { return 'dark'; }
 
 function setTheme(t) {
   try { localStorage.setItem(LS_THEME, t); } catch (e) { /* ignore */ }
@@ -995,10 +995,10 @@ function setTheme(t) {
 function applyTheme() {
   const t = getTheme();
   document.body.classList.toggle('light-theme', t === 'light');
-  document.body.classList.add('loom-silk');   // the look is "The cloth" (2026-12-26): css/tokens.css + css/loom.css
+  document.body.classList.add('loom-dark');   // the look is "Dark studio" (2026-12-26): css/tokens.css + css/loom.css
   // the phone's status bar (installed app) takes the page colour
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', '#FBBB28');
+  if (meta) meta.setAttribute('content', '#0E1412');
   const btn = document.getElementById('themeToggleBtn');
   if (btn) {
     btn.innerHTML = t === 'light' ? TA_MOON_SVG : TA_SUN_SVG;
@@ -2728,7 +2728,7 @@ function renderLessonRow(o) {
   const soonBadge = withinDay ? '<div class="lesson-soon-badge">⏰ ' + formatTimeUntil(o.date) + '</div>' : '';
   // each lesson with a strip of its group's own cloth; lessons in the next 24 hours say how soon they are
   return '<div class="lesson-row' + (withinDay ? ' lesson-soon' : '') + '">' +
-    '<div class="lesson-accent" data-cloth="' + escapeForHtml(o.entry.group || 'Lesson') + '"></div>' +
+    '<div class="lesson-accent" data-tint="' + escapeForHtml(o.entry.group || 'Lesson') + '"></div>' +
     '<div class="lesson-time-col"><div class="lesson-time-val">' + formatTimeDisplay(o.entry.time) + '</div><div class="lesson-day-val">' + SCHEDULE_DAY_SHORT[o.date.getDay()] + '</div>' + soonBadge + '</div>' +
     '<button type="button" class="lesson-group-col lesson-plan-open" title="Lesson plan" onclick="openLessonPlanModal(' + jsAttr(o.entry.id) + ')"><span class="lesson-group-icon" aria-hidden="true">👥</span><b>' + escapeForHtml(o.entry.group || 'Untitled group') + '</b><span class="lesson-plan-hint">📝</span></button>' +
     '<div class="lesson-level-col">' + levelPill + '</div>' +
@@ -2906,28 +2906,17 @@ function initWelcomeSplash() {
   const passEl = document.getElementById('taLoginPass');
   const last = window.taRaw.get('ta_last_login');
   if (userEl && last) userEl.value = last;
-  taLoginCloth(userEl);
+  taLoginBoard(userEl);
   setTimeout(function () { (userEl && !userEl.value ? userEl : passEl).focus(); }, 60);
 }
 
-/* The sign-in page's cloth is woven from the login as it is typed: each change lays a new cloth over the old one, from the top down.
-   Nothing typed yet: Loom's own. */
-function taLoginCloth(userEl) {
-  const box = document.getElementById('loginCloth');
-  if (!box || !window.taCloth) return;
-  let shown = '', timer = 0;
-  const lay = first => {
-    const name = (userEl && userEl.value.trim()) || 'loom';
-    if (name.toLowerCase() === shown) return;
-    shown = name.toLowerCase();
-    const el = document.createElement('div');
-    el.className = 'login-cloth' + (first ? '' : ' weave');
-    el.style.backgroundImage = 'url(' + window.taCloth(name, 240) + ')';
-    box.appendChild(el);
-    setTimeout(() => { while (box.firstChild && box.firstChild !== el && el.parentNode) box.removeChild(box.firstChild); }, 750);
-  };
-  lay(true);
-  if (userEl) userEl.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(lay, 90); });
+/* The sign-in page's board spells the login as it is typed, square by square (js/board.js). Nothing typed yet: LOOM. */
+function taLoginBoard(userEl) {
+  const box = document.getElementById('loginBoard');
+  if (!box) return;
+  const spell = () => box.setAttribute('data-board', (userEl && userEl.value.trim().slice(0, 24)) || 'LOOM');
+  spell();
+  if (userEl) userEl.addEventListener('input', spell);
 }
 
 async function taSubmitLogin(ev) {
@@ -3788,7 +3777,7 @@ document.addEventListener('keydown', function (e) {
 });
 
 /* ================= TOP BAR (tab bar on phones) =================
-   A saffron bar fixed at the top: the name; the sections as words, the open one on a tab
+   A bar fixed at the top: the name; the sections as words, the open one on a lime pill
    of paper that slides along when you switch (taMoveTabBlob); on the right search, Settings
    and the profile. Phones (860px and narrower): the sections become a bar of icons at the
    bottom, and only the open one shows its name. */
@@ -3865,7 +3854,7 @@ document.addEventListener('keydown', e => {
 });
 window.taToggleProfileMenu = taToggleProfileMenu;
 
-// Slides the paper tab (on phones: the saffron slab) under the section you're in.
+// Slides the lime pill under the section you're in.
 function taMoveTabBlob(animate) {
   const nav = document.getElementById('taTabNav'), slip = document.getElementById('taTabBlob');
   if (!nav || !slip) return;

@@ -17,7 +17,7 @@ const CR_DICTATION_LEVELS = [['beginner', 'Beginner'], ['elementary', 'Elementar
   ['intermediate', 'Intermediate'], ['advanced', 'Upper-intermediate & Advanced']];
 function crItem(href, label, soon, cloth) {
   if (soon) return '<li><span class="cr-item soon" aria-disabled="true"><span class="cr-item-name">' + escapeForHtml(label) + '</span><span class="cr-soon">Soon</span></span></li>';
-  return '<li><a class="cr-item" href="' + escapeForHtml(href) + '" onclick="return crGo(event, this)">' + (cloth ? '<span class="cr-cloth" data-cloth="' + escapeForHtml(cloth) + '" aria-hidden="true"></span>' : '') + '<span class="cr-item-name" translate="no">' + escapeForHtml(label) + '</span>' +
+  return '<li><a class="cr-item" href="' + escapeForHtml(href) + '" onclick="return crGo(event, this)">' + (cloth ? '<span class="cr-tint" data-tint="' + escapeForHtml(cloth) + '" aria-hidden="true"></span>' : '') + '<span class="cr-item-name" translate="no">' + escapeForHtml(label) + '</span>' +
     '<i class="lc lc-arrow-right" aria-hidden="true"></i></a></li>';
 }
 /* a list item opens its journey in place (Ctrl/⌘-click still opens a new tab) */

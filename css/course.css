@@ -1,13 +1,13 @@
 /* ================= COURSE — the three journeys (course.html, js/pages/course.js) =================
-   Three ruled lists side by side: IELTS (the groups, each with its cloth), Grammar and Dictation (their levels). */
+   Three ruled lists side by side: IELTS (the groups, each with its colour), Grammar and Dictation (their levels). */
 .cr-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 48px; align-items: start; }
 .cr-card { min-width: 0; }
-.cr-name { margin: 0; padding-bottom: 12px; font-size: 1.5rem; font-weight: 750; border-bottom: 1px solid var(--ink); }
+.cr-name { margin: 0; padding-bottom: 12px; font-size: 1.5rem; font-weight: 700; border-bottom: 1px solid var(--edge); }
 .cr-list { list-style: none; margin: 0; padding: 0; }
 .cr-item { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 10px 6px; border-bottom: 1px solid var(--rule); color: var(--ink); font-size: 1.05rem; font-weight: 600; text-decoration: none; transition: background-color var(--quick) ease; }
-.cr-cloth { flex: 0 0 34px; height: 34px; background-size: 68px auto; background-position: 50% 50%; }
+.cr-tint { flex: 0 0 34px; height: 34px; border-radius: var(--r); background: var(--g, var(--paper-3)); }
 .cr-item-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .cr-item .lc { width: 18px; height: 18px; color: var(--ink-2); }
-a.cr-item:hover { background: var(--saffron-soft); }
+a.cr-item:hover { background: var(--paper-2); }
 .cr-item.soon { color: var(--muted); font-weight: 400; } .cr-soon { font-size: .86rem; }
 @media (max-width: 860px) { .cr-cards { grid-template-columns: minmax(0, 1fr); } }

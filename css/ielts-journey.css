@@ -39,7 +39,7 @@
 .sk-ghead-name h3 { font-weight: 700; font-size: 1.8rem; margin: 0; overflow-wrap: anywhere; }
 .sk-tabs { display: flex; gap: 24px; margin: 0 0 20px; border-bottom: 1px solid var(--rule-2); }
 .sk-tab { min-height: 44px; padding: 8px 2px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink-2); font: 600 1rem/1.2 var(--font-text); cursor: pointer; }
-.sk-tab.active { color: var(--ink); border-bottom-color: var(--wine); } .sk-tab:hover { color: var(--ink); }
+.sk-tab.active { color: var(--ink); border-bottom-color: var(--lime); } .sk-tab:hover { color: var(--ink); }
 .sk-tab:focus-visible { outline: 1px solid var(--brand); outline-offset: 2px; }
 /* Progress */
 .sk-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 14px; font-size: .85rem; font-weight: 700; color: var(--ink-soft); }
@@ -47,7 +47,7 @@
 .sk-legend .sk-stepbox { width: 16px; height: 16px; }
 .sk-prog { display: flex; flex-direction: column; gap: 10px; }
 .sk-prow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; padding: 10px 4px; border-bottom: 1px solid var(--rule); min-width: 0; }
-.sk-prow.behind { background: var(--saffron-soft); }
+.sk-prow.behind { background: var(--sun-soft); }
 .sk-prow-who { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 220px; }
 .sk-prow-who .res-avatar { width: 40px; height: 40px; flex-shrink: 0; }
 .sk-prow-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -74,7 +74,7 @@
 .sk-missing-part { font-size: .85rem; font-weight: 700; padding: 3px 10px; border-radius: var(--r); white-space: nowrap;
   border: 1px solid color-mix(in srgb, var(--skc) 60%, transparent); background: color-mix(in srgb, var(--skc) 18%, transparent); }
 .sk-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 16px; align-items: stretch; }
-.sk-part { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 18px 0 0; border-top: 1px solid var(--ink); }
+.sk-part { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 18px 0 0; border-top: 1px solid var(--edge); }
 .sk-part.soon { background: var(--surface); border-style: dashed; box-shadow: none; }
 .sk-part-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .sk-part-emoji { flex: 0 0 auto; font-size: 1.6rem; line-height: 1; color: var(--ink-2); }
@@ -144,20 +144,21 @@
 .sk-row { position: relative; display: flex; align-items: center; gap: 16px; min-height: 76px; padding: 8px 0; border-bottom: 1px solid var(--rule); min-width: 0; }
 .sk-node-wrap { flex: 1 1 auto; min-width: 0; }
 .sk-node { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 6px 8px; border: 0; border-radius: var(--r); background: none; color: var(--ink); font: inherit; text-align: left; position: relative; }
-button.sk-node { cursor: pointer; transition: background-color var(--quick) ease; } button.sk-node:hover { background: var(--saffron-soft); }
+button.sk-node { cursor: pointer; transition: background-color var(--quick) ease; } button.sk-node:hover { background: var(--paper-2); }
 .sk-node-emoji { flex: 0 0 32px; font-size: 1.5rem; line-height: 1; text-align: center; color: var(--ink-2); }
 .sk-node-text { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 12px; min-width: 0; }
-.sk-node-text b { font-family: var(--font-title); font-weight: 750; font-size: 1.25rem; font-variant-numeric: lining-nums; white-space: nowrap; }
+.sk-node-text b { font-family: var(--font-title); font-weight: 700; font-size: 1.25rem; font-variant-numeric: lining-nums; white-space: nowrap; }
 .sk-node-text > span { color: var(--ink-2); overflow-wrap: anywhere; }
 .sk-node-tag { grid-column: 1 / -1; font-size: .84rem; color: var(--ink-2); } .sk-node-tag.done { color: var(--emerald); font-weight: 600; }
 .sk-node-check, .sk-seg, .sk-flag { display: none; }
 .sk-track { display: flex; gap: 6px; flex: 0 0 auto; }
-.sk-dot { width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 50%; background: var(--sheet); color: var(--on-wine); font: 700 .85rem/1 var(--font-text); }
-button.sk-dot { cursor: pointer; } button.sk-dot:hover { border-color: var(--ink); background: var(--saffron-soft); }
+.sk-dot { width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 50%; background: var(--sheet); color: var(--on-lime); font: 700 .85rem/1 var(--font-text); }
+button.sk-dot { cursor: pointer; } button.sk-dot:hover { border-color: var(--ink); background: var(--paper-2); }
 .sk-dot.done, button.sk-dot.done:hover { background: var(--emerald); border-color: var(--emerald); } .sk-dot.soon { opacity: .5; border-style: dashed; }
 .sk-row.skipped :is(.sk-node-text b, .sk-node-emoji) { color: var(--muted); } .sk-row.skipped .sk-dot:not(.done) { border-color: var(--rule-2); }
-.sk-row.focus { background: var(--saffron); border-color: var(--saffron); border-radius: var(--r); padding: 12px 12px 12px 4px; margin: -1px 0 0; }
-.sk-row.focus .sk-node:hover { background: var(--saffron-2); } .sk-row.focus :is(.sk-node-text > span, .sk-node-emoji) { color: var(--ink); }
+.sk-row.focus, .sk-row.focus * { color: var(--on-lime); } .sk-row.focus .sk-dot { background: none; border-color: var(--on-lime); } .sk-row.focus .sk-dot.done { background: var(--on-lime); }
+.sk-row.focus { background: var(--lime); border-color: var(--lime); border-radius: var(--r); padding: 12px 12px 12px 4px; margin: -1px 0 0; }
+.sk-row.focus .sk-node:hover { background: var(--lime-2); } .sk-row.focus :is(.sk-node-text > span, .sk-node-emoji) { color: var(--on-lime); }
 .sk-teach-tag { display: block; padding: 0 8px; font-weight: 700; font-size: .92rem; color: var(--ink); }
 .sk-level-chip { flex-shrink: 0; font-size: .95rem; color: var(--ink-2); }
 @media (min-width: 1080px) { .sk-path { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(10, auto); grid-auto-flow: column; column-gap: 56px; } }

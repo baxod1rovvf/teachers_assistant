@@ -193,26 +193,16 @@ test('top bar: 6 sections in the middle, the one you\'re in has the coloured cir
   await hideNotices(page);
   // icons only (the names show when you point at one)
   expect(await page.locator('#taTopbar .tb-tab').evaluateAll(l => l.map(a => a.title))).toEqual(['Dashboard', 'Create', 'Course', 'My Exercises', 'Statistics', 'Students']);
-  await expect(page.locator('#taTopbar .tb-tab')).toHaveText(['', '', '', '', '', '']);
+  await expect(page.locator('#taTopbar .tb-name')).toHaveText(['Dashboard', 'Create', 'Course', 'My Exercises', 'Statistics', 'Students']);
   for (const id of ['#quickSearchBtn', '#taTopbar [data-tab="settings"]', '#tbAvatarBtn']) await expect(page.locator(id)).toBeVisible();
   await expect(page.locator('#mainSidebar')).toHaveCount(0);
   await expect(page.locator('#soundToggleBtn')).toHaveCount(0);   // no sound button
-  // only Day and Night: no design picker; the playful look (2026-11-02) — the sections are emojis
-  await expect(page.locator('#designPickerBtn, .design-option, .style-option')).toHaveCount(0);
-  await expect(page.locator('body')).toHaveClass(/loom-fun/);
-  await expect(page.locator('body')).not.toHaveClass(/glass-ui/);
-  // "Teacher Studio" (2026-11-07): Lucide icons, one look only (no day/night button), thin card borders
-  expect(await page.locator('#taTopbar .tb-ic i').evaluateAll(l => l.map(e => e.className))).toEqual(['lc lc-house', 'lc lc-sparkles', 'lc lc-map', 'lc lc-library', 'lc lc-chart-column', 'lc lc-graduation-cap']);
-  await expect(page.locator('#themeToggleBtn')).toHaveCount(0);
-  await expect(page.locator('body')).toHaveClass(/loom-studio/);
-  // the light "Mountain Air" look (2026-11-15) on top of it: the teacher's mountain picture behind the page, glass cards, a dark pill button, the italic name
-  await expect(page.locator('body')).toHaveClass(/loom-air/);
-  expect(await page.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage)).toContain('images/app/sky.webp');
-  expect(await page.locator('.dash-card').first().evaluate(el => getComputedStyle(el).backgroundColor)).toMatch(/rgba\(255, 255, 255, 0\.\d+\)/);
-  expect(await page.locator('#mainGreetingName').evaluate(el => getComputedStyle(el).fontStyle)).toBe('italic');
-  expect(await page.locator('meta[name="theme-color"]').getAttribute('content')).toBe('#EEF2F2');
-  expect(await page.locator('h2').first().evaluate(el => getComputedStyle(el).fontFamily)).toContain('Plus Jakarta Sans');
-  expect(await page.locator('.dash-card').first().evaluate(el => parseFloat(getComputedStyle(el).borderTopWidth))).toBe(1);
+  // one look only, "Dark studio" (2026-12-26): no design picker, no day/night button
+  await expect(page.locator('#designPickerBtn, .design-option, .style-option, #themeToggleBtn')).toHaveCount(0);
+  await expect(page.locator('body')).toHaveClass(/loom-dark/);
+  expect(await page.locator('meta[name="theme-color"]').getAttribute('content')).toBe('#0E1412');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(14, 20, 18)');
+  expect(await page.locator('h2').first().evaluate(el => getComputedStyle(el).fontFamily)).toContain('Geologica');
   // in the middle, and fixed at the top
   const nav = await page.locator('#taTabNav').boundingBox();
   expect(Math.abs(nav.x + nav.width / 2 - 650)).toBeLessThan(40);
@@ -220,7 +210,7 @@ test('top bar: 6 sections in the middle, the one you\'re in has the coloured cir
   await page.waitForTimeout(200);
   expect((await page.locator('#taTopbar').boundingBox()).y).toBe(0);
   const circleAt = () => page.evaluate(() => { const r = document.getElementById('taTabBlob').getBoundingClientRect(); return Math.round(r.left + r.width / 2); });
-  const iconAt = tab => page.evaluate(t => { const r = document.querySelector('.tb-tab[data-tab="' + t + '"] .tb-ic').getBoundingClientRect(); return Math.round(r.left + r.width / 2); }, tab);
+  const iconAt = tab => page.evaluate(t => { const r = document.querySelector('.tb-tab[data-tab="' + t + '"]').getBoundingClientRect(); return Math.round(r.left + r.width / 2); }, tab);
   await expect(page.locator('.tb-tab[data-tab="main"]')).toHaveClass(/active/);
   expect(Math.abs(await circleAt() - await iconAt('main'))).toBeLessThan(3);
   // switching: the circle travels to the new section

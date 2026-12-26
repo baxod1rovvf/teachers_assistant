@@ -129,7 +129,7 @@ function renderRecentExercises() {
     // a card: the title (✎ rename, ⋯ more), then 🗑 and View Results
     html +=
       '<div class="recent-exercise-row myex-card' + (setKind ? ' set-row set-' + setKind : '') + '" data-uid="' + escapeForHtml(item.uid || '') + '">' +
-        '<div class="myex-band"' + (gName ? ' data-cloth="' + escapeForHtml(gName) + '"' : '') + ' aria-hidden="true"></div>' +   // the group's own cloth (plain: no group)
+        '<div class="myex-band"' + (gName ? ' data-tint="' + escapeForHtml(gName) + '"' : '') + ' aria-hidden="true"></div>' +   // the group's own cloth (plain: no group)
         '<div class="myex-card-head">' +
           myexTypeIconHtml(setKind ? (setKind === 'class' ? 'Class' : 'Homework') : item.typeLabel) +
           '<div class="recent-exercise-title"><span class="myex-card-title" translate="no">' + escapeForHtml(item.title) + '</span>' +

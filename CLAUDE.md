@@ -373,8 +373,7 @@ real students' names or results into the repository (it is public).
 - **Top bar (no sidebar since 2026-10-03)**: `taMountTopBar` in common.js builds it on every page
   (`#taTopbar`, fixed, no background of its own — the buttons float over the page): 🧶 loom (emoji only on phones) ·
   5 sections in the middle as emojis in a sticker pill — the name is the tooltip (`TA_TOPBAR_TABS`:
-  Dashboard 🏠, Create ✨, My Exercises 📚, Statistics 📊, Students 🧑‍🎓) · 🔍 search, ☀️/🌙 Day/Night (`#themeToggleBtn`,
-  `toggleDayNight`; only Day and Night), ⚙️ Settings (no sound button since 2026-10-03), profile picture (red dot when sync needs the teacher, `data-sync`). The section
+  Dashboard 🏠, Create ✨, My Exercises 📚, Statistics 📊, Students 🧑‍🎓) · 🔍 search, ⚙️ Settings (no sound button since 2026-10-03), profile picture (red dot when sync needs the teacher, `data-sync`). The section
   you're in sits in a circle of that section's colour drawn as an SVG path; `taMoveTabBlob` animates it like the
   teacher's "Liquid Tab Bar" lottie (front races ahead, back follows, a narrowing neck, then a wobble).
   Results lights up My Exercises. Phones (≤ 860px): the sections float at the bottom (no background; never put
@@ -437,9 +436,7 @@ real students' names or results into the repository (it is public).
   Types aren't compared with each other any more. `tests/statistics.spec.js`.
 - **Profile**: only in the top bar — the picture opens a menu `#tbProfileMenu`: name →
   `taOpenProfile` (name + language), the sync status line, Change profile picture (`taPickAvatar`),
-  Log out (`taLogout`). The Dashboard's greeting card has the teacher's "Programming Computer"
-  lottie instead (`animations/welcome-computer.json`, `#heroTaskAnim`, `initHeroTaskAnim`; before it
-  a "task" lottie) — not on phones, where the greeting + robot stay on one line. **Settings** has only Install, Backup, Status.
+  Log out (`taLogout`). **Settings** has only Install, Backup, Status.
 - **Can Knockdown** (2026-10-04, tab `canknock`, prefix `ck`, type label "Can Knockdown", icon
   `images/icons/create/canknock.png`): the teacher writes word + translation (Flashcard-style rows, 🌐 fill
   translations, at least 2). `createCanKnockdown` builds on **QUIZ_TEMPLATE with `QUIZ_MODE` "canknock"**
@@ -526,43 +523,30 @@ real students' names or results into the repository (it is public).
   toggles, the finish cards (`.certificate-card`, `.certificate-box`, `#endOverlay .panel-card`, `.ta-cert-box`) and a set's screens
   (light `.ta-screen`, `.ta-btn`, `#hwcBar`, `#hwcReviewBar`). Games' own pictures are untouched; the name tag is hidden on phones.
   Files made before keep the old look. `tests/student-theme.spec.js`.
-  **Since 2026-11-02 it uses the app's playful design** (teacher: "make the students' exercise files match the new design"):
+  **Until 2026-12-26 it used the app's playful design** (teacher: "make the students' exercise files match the new design"):
   cream/white sticker cards with a 3 px dark outline and a hard shadow (`--tas-shadow`), a yellow tilted type chip, a rainbow
   underline (`.ta-underline`, `.divider-dash`), cream name boxes (also `#dcNameInput`, `#ecNameInput`, `#ilNameInput`, `#irNameInput`,
   `#iwNameInput`), a pink → purple → blue Start button that sinks when pressed, Fredoka (Google Fonts, `@import`; offline: system
   font); slide-deck exercises (Flashcard, Sentences, Spelling, Test…) get the sticker on `.deck-container:has(#slide-welcome.active)`.
   Set screens: plain cream page (no confetti dots since 2026-11-05), 🎉 after the headline.
-- **Teacher Studio design (teacher, 2026-11-07: "make loom's design like this" + 2 screenshots; dark only; icons instead of emojis)** —
-  a layer at the very end of css/style.css on `body.loom-studio` (added by `applyTheme` on the teacher's pages; skill.html and exercise
-  files keep their own look): page `#0E1017`, cards `#161922` with a 1 px border and soft shadow (no stickers, no tilting), indigo
-  `#6366F1` buttons, green eyebrow `#34D399`, Plus Jakarta Sans, the playful yellow highlights turned soft indigo (`--c-yellow`).
-  **Dark only**: `getTheme()` always 'dark', no ☀️/🌙 button (`toggleDayNight` does nothing). **Icons are Lucide** (ISC, the set the
-  teacher liked in WeWeb) — `css/icons.css` made by `node tools/make-icons.js <lucide-static icons folder>` (add a name to its list):
-  `<i class="lc lc-<name>">` draws in the text colour; `--ic-<name>` for `::before` masks. Top bar: logo square + "loom / Teacher Studio",
-  `TA_TOPBAR_TABS[].icon`; exercise types: `--ti` per `picker-icon-*`; My Exercises: `MYEX_ICON`. Dashboard greeting: date + session line
-  (`#heroEyebrow`) and "Next class on schedule" (`renderHeroNext`). Many emojis inside texts/messages remain.
-- **Mountain Air design (teacher, 2026-11-15: a screenshot of a light outdoor-gear site — "like this, but not exactly")** — the newest
-  layer, at the very end of css/style.css, on `body.loom-air` (added by `applyTheme` with `loom-studio`, which keeps its behaviour; `getTheme()`
-  is now 'light', so `light-theme` is on too). The teacher chose: **light only**; **the teacher's picture behind every teacher page** (since
-  2026-11-21: a blue sky over clouds and snowy mountains, a ringed planet, and a small white robot waving from a rock on the right; until
-  then a sunrise with a red carabiner) — `images/app/sky.webp` (1672 px, ~120 KB) and `sky-tall.webp` (a crop round the robot, for screens
-  taller than 4:5; a new picture gets new file names, since pictures have no `?v=` stamp) on a fixed `body.loom-air::before`, under a white veil at the
-  top/left so the greeting reads (the sign-in cover `.welcome-splash` has its own copy; a drawn SVG landscape was used the first hour, removed); **frosted-glass cards** (white 72 %,
-  `--glass-blur`; none on phones ≤ 860 px — near-solid white there); menus, windows and notes solid `#FBFCFB` (text behind showed through);
-  **dark pill buttons** (`--brand` #14181F, radius 999px; an → arrow `--ic-arrow-right` after Sign in); **one italic serif accent**
-  (Instrument Serif, OFL, Google Fonts — the greeting's name `#mainGreetingName` and the top bar's "loom"); **thinner icons** (Lucide
-  stroke 1.6, in tools/make-icons.js). The greeting sits on the landscape with no card; moss green `--air-moss` for small accents.
-  Teacher pages; the students' course pages got it too (see below); exercise files are unchanged. `tests/pages.spec.js` ("top bar: …").
-  **Keep the picture visible (teacher, same day)**: on computers the Dashboard's four numbers sit in one row above Upcoming Lessons, both
-  ≤ 820 px on the left; the Create picker is ≤ 700 px, 3 cards a row; the Course Journey (≥ 761 px) is one column on the left — a marker per
-  step on a vertical line (`.sk-row::before`: hollow, orange ✓ done, orange ★ the step to teach; `::after` the line, solid orange when done),
-  the card, then the part dots small in a glass pill (no `.sk-seg`/🏁). CSS only, at the very end of css/style.css; phones unchanged.
-- **Students' course pages in the light Mountain Air look (teacher, 2026-11-15: preview, then "apply it")** — skill.html and
-  results-link.html have `id="skBody"` + `sk-air` and load `css/skill-air.css` (hand-written; `html body#skBody.sk-air` in front outweighs
-  the student theme): the teacher's picture behind (same files as the app, with a white veil), frosted cards (near-solid on phones), dark
-  pill buttons (Start, Submit), white answer pills (chosen = dark), white word chips with the Uzbek meaning in green. The dark
-  `css/skill-dark.css` + `tools/make-skill-dark.js` (2026-11-08) are gone. The results table (`.sk-rt`) keeps its own colours (it matches the
-  downloaded picture). The word emojis stay. Create-page exercise files keep their look.
+- **"Dark studio" design (teacher, 2026-12-26: "redesign the site… use Hallmark… surprise me"; the first try, ikat cloth patterns, was refused;
+  of three pictures the teacher picked number 2)** — replaces every earlier look (playful, Teacher Studio, Mountain Air with the robot picture, the
+  students' light pages; notes below that mention them are history). Night only (`getTheme()` = 'dark'; body class `loom-dark`).
+  **Never bring back**: fabric/ikat patterns, page background pictures, gradients, glows, stickers, card shadows, emoji pictures as icons.
+  **Files**: `css/tokens.css` (the only place with colours, the typeface, corners — page `#0E1412`, words `#EEF5F0`, one lime `#C6F36B` = open / done / press here;
+  the older names `--brand`, `--c-*`, `--surface*` point at them; dark words on any bright colour: `--on-lime`), then `css/style.css` (where things stand), the page's own
+  css, and `css/loom.css` (the look of the teacher's pages, loaded last; its rules are written at its top). Students' and parents' pages (skill.html, results-link.html, agree.html):
+  tokens + `css/student.css` (was skill-air.css); the bands table both use: `css/results-table.css`. Typeface Geologica (OFL, `fonts/`, Latin + Cyrillic).
+  **Icons**: the font `fonts/loom-icons.woff2` ('Loom Icons', first in `--font-text`) draws every interface emoji as a Lucide line icon in the words' colour, so texts keep their emoji
+  characters; made by `tools/make-icon-font.py` (a new emoji: add it to MAP, run the tool, copy the unicode-range it prints into tokens.css). Word pictures the students learn from stay
+  in colour (`.emoji-pic`). **`js/board.js`**: a colour per group (`taGroupColour(name)`, `data-tint="Apex"` sets `--g`; two groups never share one on the teacher's pages while
+  there are ≤ 8) and the board of small squares that light up to spell a word (`data-board="APEX"`, `data-board-rows`/`-cols`; Latin, digits, Cyrillic): the sign-in page spells the login
+  as it is typed (`#loginBoard`, `taLoginBoard`), the students' course page spells the part and, once the ID is recognised, the student's **group** in its colour (`skClassBoard`), the results link
+  and the downloaded results picture (`skDrawTablePng`) spell the group. **Top bar**: words, the open section on a lime pill (`.tb-slip`); phones: icons at the bottom, the open one with its name.
+  **Dashboard**: greeting, a lime block with the next lesson (`renderHeroNext`, `.hero-card.no-next` without lessons), **"Who has done what"** (`renderLooms` in js/pages/main.js: a board per
+  group — a column per student, a row per exercise/course part sent, newest first, lit = done; pointing or tapping names the student, exercise and score; "Most to catch up" under it), Upcoming Lessons.
+  **Exercise files** (`js/student-theme.js`): dark start/finish cards with the LOOM board, lime buttons; `TA_STUDENT_NIGHT_JS` opens every exercise in its own night mode (the student can press ☀️ Day).
+  Files made before keep their old look. The Dashboard lottie, `js/animations.js` and the background pictures are gone. `tests/design.spec.js`.
 - **AI robot (2026-11-07, teacher: "AI robot should be AI completely… user should ask any question")**: the robot is a chat (`renderAiRobotChat`,
   `aiRobotAsk` in common.js): a greeting, two of the section's questions as chips, a box + Send. Questions go to `TA_AI_URL` (`https://loom-ai.toxiraxii010.workers.dev`, the teacher's worker, set 2026-11-08) — a
   Cloudflare Worker (`tools/ai-worker.js`; **Google Gemini's free plan since 2026-11-08** — teacher chose free over Claude — model
@@ -571,20 +555,6 @@ real students' names or results into the repository (it is public).
   Loom's notes (`aiRobotKnowledge`). **The saved FAQ stays** (it's the AI's knowledge and the fallback): with no `TA_AI_URL` or when the
   AI fails, the closest saved answer shows (`aiRobotBestFaq`, rare words weigh more). `localStorage.ta_ai_url` overrides the address
   (tests). The chat's text is selectable (the widget is `user-select: none` + grab for dragging; `.ai-robot-bubble` turns it back). `tests/robot.spec.js`.
-- **Playful design (teacher, 2026-11-02: "change Loom's design entirely, build it from 0 — colourful, playful,
-  satisfying, use emojis")** — replaces the 2026-10-27 glass/black+red look and the line icons. The look lives in the
-  "LOOM — PLAYFUL DESIGN" layer at the end of css/style.css (tokens in `:root` = Night, `body.light-theme` = Day); the
-  rules above it only place things. Recipe: candy colours (`--c-red/orange/yellow/green/teal/blue/purple/pink`), every
-  block is a "sticker" — 2.5 px dark outline `--line` + a hard shadow under it that the block sinks into when pressed
-  (`--shadow-md` = `0 5px 0 var(--line)`), bouncy motion (`--bounce`), Fredoka headings + Nunito text, confetti dots on the
-  page. **Page background (teacher, 2026-11-05: the confetti dots looked childish): plain cool slate — Day `#EDF0F4`, Night deep navy `#121722`, no dots** (the sign-in screen too); the students' course page (`body.sk-body`, skill.html) keeps cream `#FFF5E1` / plum `#1B1535`, also without dots (teacher, 2026-11-05: "delete background dots in exercises"; new exercise files' set screens too — files made before keep theirs); body class `loom-fun` (no more `glass-ui`). Gradients are
-  allowed again. **Icons are emojis**: the top bar's sections (`TA_TOPBAR_TABS` `emoji` + `color` — the moving circle takes
-  the section's colour, `--blob-c`), tools 🔍 ☀️/🌙 ⚙️ 🔄, logo 🧶 + "loom" in four colours; every exercise type's
-  `picker-icon-<type>` gets an emoji (`--te`) on a sticker of its colour (`--tc`) from one CSS list
-  (`:is(.picker-card, .tab-btn, .myex-card, .myex-type-chip):has(.picker-icon-x), .picker-icon-x`) — a new type: add a line
-  there. My Exercises' buttons use `MYEX_EMOJI`; emojis that sit inside buttons are drawn from `data-emo` (`::before`) so the
-  button's text stays its words. The old pictures are still in `images/icons/` (unused). Exercise files (student side) are
-  unchanged. `tests/pages.spec.js` ("top bar: …"), `tests/my-exercises.spec.js`.
 - **The Course is four pages (teacher, 2026-11-23: "Course is a html file including three journeys. It is too big so separate every
   journey")**: `course.html` = three cards only (`js/pages/course.js` — new, `renderCourseHub`, `.cr-card`, `css/course.css`): 🎯 IELTS
   Journey → `ieltsjourney.html` (`#ieltsWrap`, tab `ieltsjourney`, **`js/pages/ielts-journey.js` = the former js/pages/course.js** — wherever
@@ -1022,7 +992,6 @@ writing's band goes in "Other result". Results for writing: `viewSkillWriting` (
   too; the Homework/Class set builder keeps its round guidance), and short labels: Group, Points, Class
   code, Time limit (the hints moved into the placeholders). No "Instructions for Students" box — except
   Sentences (used when there are no words) and Jungle (shown on the board), which are part of the exercise.
-- The robot (lottie `AI_ROBOT_ANIM`) has a small "Smile" shape added to the eyes layer (lowered a little, 2026-10-03).
 - **Look rules from the design check (teacher, 2026-10-28)**: no font weight above 700 in the app (the Inter 800 import is gone;
   exercise files keep theirs); no text under 12 px; buttons say what they do (no "OK"/"Continue").
   **Tooltips**: buttons/links with a `title` show the app's own label (`#taTip`, end of common.js) after 300 ms under the mouse

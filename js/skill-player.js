@@ -51,6 +51,7 @@ const SK = window.SK = {
   name: '',
   studentId: ''
 };
+skClassBoard('');   // the board on top names the part until the student is known
 let startedAt = Date.now();
 let lastPayload = null;
 
@@ -391,13 +392,14 @@ let startArgs = null;   // the start card's step + content, for "Not you?"
 /* "Not you?" on "already done" (2026-11-14): the phone remembers the last student's name + ID, so on a shared phone the next
    student could start as the first one. Forgets them and shows an empty start card. */
 function skNotMe() {
-  skClassCloth('');
+  skClassBoard('');
   try { localStorage.removeItem(NAME_KEY); } catch (e) { /* private window */ }
   SK.name = ''; SK.studentId = '';
   if (startArgs) showStart(startArgs[0], startArgs[1]);
 }
 function showStart(level, content) {
   startArgs = [level, content];
+  if (!SK.name) skClassBoard('');
   const info = SKILL_INFO[SK.skill];
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(NAME_KEY) || '{}') || {}; } catch (e) { saved = {}; }
@@ -436,15 +438,17 @@ function showStart(level, content) {
     showConfirm(level, content, who, id);
   });
 }
-/* the band on top turns into the student's own group's cloth — the same one the teacher sees beside the group (js/cloth.js) */
-function skClassCloth(group) {
-  const el = document.getElementById('skCloth');
-  if (el) el.setAttribute('data-cloth', group || 'loom school');
+/* the board on top spells the student's own group, in the group's colour (js/board.js); before that, the part (READING, GRAMMAR…) */
+function skClassBoard(group) {
+  const el = document.getElementById('skBoard');
+  if (!el) return;
+  if (group) el.setAttribute('data-tint', group); else { el.removeAttribute('data-tint'); el.style.removeProperty('--g'); }
+  el.setAttribute('data-board', group || String(SK.skill || 'loom'));
 }
 /* "Bu sizmi?" (teacher, 2026-11-15, the teacher's Uzbek words): the name on the teacher's list, the ID and the group. Ha → the
    usual checks, then the exercise; Yo'q → an empty ID box (the remembered ID is forgotten — skNotMe). */
 function showConfirm(level, content, who, id) {
-  skClassCloth(who.group);
+  skClassBoard(who.group);
   root().innerHTML = `${headerHtml(level)}<section class="sk-card sk-center sk-confirm">
     <div class="sk-big-emoji" aria-hidden="true">👤</div>
     <p class="sk-confirm-t">Bu sizmi:</p>

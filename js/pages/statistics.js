@@ -47,7 +47,7 @@ function renderDashboard() {
   const colors = {
     'Word Order': 'var(--indigo)', 'Make a Word': 'var(--teal)', 'Flashcard': 'var(--clay)',
     'Pronunciation': 'var(--emerald)', 'Spelling': 'var(--plum)', 'Can Knockdown': 'var(--madder)', 'Car Game': 'var(--amber)', 'Rocket Game': 'var(--indigo)', 'Maze': 'var(--clay)', 'Test': 'var(--rose)',
-    'Sentences': 'var(--teal)', 'BilingualReader': 'var(--indigo)', 'EnglishContent': 'var(--madder)', 'Dictation': 'var(--wine)'
+    'Sentences': 'var(--teal)', 'BilingualReader': 'var(--indigo)', 'EnglishContent': 'var(--madder)', 'Dictation': 'var(--lime)'
   };
   const dayLabel = i => i === DAYS - 1 ? 'Today' : i === DAYS - 2 ? 'Yesterday' : dayStart(i).toLocaleDateString(undefined, { weekday: 'short' });
   const dayLong = i => dayStart(i).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
